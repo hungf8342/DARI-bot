@@ -150,3 +150,26 @@ def test_page_versions_assets_and_refreshes_version_when_asset_changes(tmp_path)
     second=client.get('/')
     second_version=re.search(r'/assets/app.js\?v=([a-f0-9]+)', second.text).group(1)
     assert first_version!=second_version
+
+
+@pytest.mark.parametrize("identity_choice", ["yes", "no"])
+def test_debug_fraud_header_uses_recorded_identity_theft_choice(debug_client, identity_choice):
+    client, directory = debug_client
+    result = client.post("/api/debug/jump", json={"section": "identity_theft"}).json()
+    for value in ("continue", "no", identity_choice):
+        result = advance(client, result, value)
+    response = client.post("/api/debug/jump", json={
+        "history": result["history"], "debug_section": result["debug_section"], "section": "fraud",
+    })
+    assert response.status_code == 200, response.text
+    result = advance(client, response.json(), "continue")
+    if identity_choice == "no":
+        assert result["page"]["node_id"] == "fraud_hidden_facts"
+    else:
+        assert result["page"]["node_id"] == "fraud_linked_decision"
+        assert result["page"].get("default_value") is None
+        result = advance(client, result, "yes")
+        row, = result["page"]["rows"]
+        assert row["checked"]
+        assert result["history"][row["edit_index"]]["node_id"] == "fraud_linked_decision"
+    assert not directory.exists()

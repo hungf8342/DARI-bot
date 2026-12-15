@@ -1,383 +1,370 @@
-# Nov 14 defenses 8–21; Nov 15 v3 defenses 1–5; v4 shared steps, Identity Theft and Wrong Party.
-source: docs/source-material/2026-11.14/2026.11.14 Affirmative-Defense-Scripts.docx
+# December 14 approved source, clarified replacement.
+source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
 headers:
   guided_sol_intro:
-    footnote: v3:1
+    footnote: '0'
   statute_of_limitations_decision:
-    footnote: v3:5
+    footnote: '9'
     variants:
     - fact_key: field:PLAINTIFF
       equals: buyer
-      footnote: v3:2
+      footnote: '1'
   sol_payment_estimate_agree:
-    footnote: v3:3
+    footnote: '5'
   sol_payment_age:
-    footnote: v3:4
+    footnote: '7'
   sol_checkboxes_first_third:
-    footnote: v3:6
+    footnote: '11'
   sol_checkbox_second:
-    footnote: v3:7
+    footnote: '12'
   sol_written:
-    footnote: v3:8
+    footnote: '12'
   ambiguity_decision:
-    footnote: v3:9
+    footnote: '15'
   guided_laches_intro:
-    footnote: '37'
+    footnote: '81'
   laches:
-    footnote: '38'
+    footnote: '82'
   laches_statements:
-    footnote: '39'
+    footnote: '83'
   laches_lost_info:
-    footnote: '40'
-  laches_decision:
-    footnote: '41'
-  laches_finish:
-    footnote: '42'
-  guided_fraud_intro:
-    footnote: '43'
-  fraud_decision:
-    footnote: '46'
-    variants:
-    - fact_key: rule:identity
-      equals: 'yes'
-      footnote: '44'
-  fraud_hidden_facts:
-    footnote: '45'
-  fraud_finish:
-    footnote: '47'
-  guided_failure_to_mitigate_intro:
-    footnote: '48'
-  mitigation_contact:
-    footnote: '52'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '58'
-  mitigation_settlement:
-    footnote: '49'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '55'
-  mitigation_first_checkbox:
-    footnote: '50'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '56'
-  mitigation_first_no:
-    footnote: '51'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '57'
-  mitigation_second_no:
-    footnote: '53'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '59'
-  mitigation_second_checkbox:
-    footnote: '54'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '60'
-  guided_common_counts_intro:
-    footnote: '62'
-  common_counts_finish:
-    footnote: '63'
-  common_counts_first_checkbox:
-    footnote: '64'
-  common_counts_renege:
-    footnote: '65'
-  common_counts_second_checkbox:
-    footnote: '66'
-  common_counts_insurance:
-    footnote: '67'
-  common_counts_third_checkbox:
-    footnote: '68'
-  common_counts_fifth_checkbox:
-    footnote: '70'
-  unconscionable_contract_decision:
-    footnote: '72'
-  guided_rescission_intro:
-    footnote: '73'
-  rescission_request_close:
-    footnote: '74'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '76'
-  rescission_no_request:
-    footnote: '75'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '77'
-  rescission_refuse_close:
-    footnote: '78'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '81'
-  rescission_decision:
-    footnote: '79'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '82'
-  rescission_granted:
-    footnote: '80'
-    variants:
-    - fact_key: field:CONSOLIDATION
-      equals: 'yes'
-      footnote: '83'
-  guided_lack_of_consideration_intro:
     footnote: '84'
+  laches_decision:
+    footnote: '85'
+  laches_finish:
+    footnote: '86'
+  guided_fraud_intro:
+    footnote: '87'
+  fraud_decision:
+    footnote: '97'
+  fraud_linked_decision:
+    footnote: '88'
+  fraud_hidden_facts:
+    footnote: '96'
+    variants:
+    - fact_key: field:PLAINTIFF
+      equals: buyer
+      footnote: '92'
+  guided_failure_to_mitigate_intro:
+    footnote: '99'
+  mitigation_contact:
+    footnote: '104'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '110'
+  mitigation_settlement:
+    footnote: '101'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '107'
+  mitigation_first_checkbox:
+    footnote: '102'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '108'
+  mitigation_first_no:
+    footnote: '103'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '109'
+  mitigation_second_no:
+    footnote: '105'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '111'
+  mitigation_second_checkbox:
+    footnote: '106'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '112'
+  guided_common_counts_intro:
+    footnote: '113'
+  common_counts_finish:
+    footnote: '114'
+  common_counts_first_checkbox:
+    footnote: '116'
+  common_counts_renege:
+    footnote: '117'
+  common_counts_second_checkbox:
+    footnote: '118'
+    variants:
+    - fact_key: answer:common_counts_renege
+      equals: 'no'
+      footnote: '119'
+  common_counts_insurance:
+    footnote: '120'
+  common_counts_third_checkbox:
+    footnote: '121'
+    variants:
+    - fact_key: answer:common_counts_insurance
+      equals: 'no'
+      footnote: '122'
+  common_counts_fifth_checkbox:
+    footnote: '125'
+    variants:
+    - fact_key: selection:fraud
+      equals: 'no'
+      footnote: '126'
+  unconscionable_contract_decision:
+    footnote: '127'
+  guided_rescission_intro:
+    footnote: '128'
+  rescission_request_close:
+    footnote: '130'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '133'
+  rescission_no_request:
+    footnote: '131'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '134'
+  rescission_refuse_close:
+    footnote: '136'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '140'
+  rescission_decision:
+    footnote: '137'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '141'
+  rescission_granted:
+    footnote: '138'
+    variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      footnote: '142'
+  guided_lack_of_consideration_intro:
+    footnote: '143'
   lack_of_consideration_decision:
-    footnote: '90'
+    footnote: '149'
     variants:
     - fact_key: rule:identity
       equals: 'yes'
-      footnote: '85'
+      footnote: '144'
   consideration_used_card:
-    footnote: '86'
+    footnote: '145'
   consideration_used:
-    footnote: '87'
+    footnote: '149'
   consideration_other_user:
-    footnote: '88'
+    footnote: '147'
   consideration_intended:
-    footnote: '89'
+    footnote: '148'
   guided_accord_satisfaction_intro:
-    footnote: '91'
+    footnote: '150'
   accord_compliance:
-    footnote: '92'
+    footnote: '152'
     variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      footnote: '95'
+      footnote: '156'
   accord_satisfaction_decision:
-    footnote: '93'
+    footnote: '153'
     variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      footnote: '96'
+      footnote: '157'
   accord_finish:
-    footnote: '94'
+    footnote: '154'
     variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      footnote: '97'
+      footnote: '158'
   guided_excuse_breach_intro:
-    footnote: '98'
+    footnote: '159'
   excuse_finish_claim:
-    footnote: '99'
+    footnote: '160'
   excuse_unconsented_change:
-    footnote: '100'
+    footnote: '162'
   excuse_first_checkbox:
-    footnote: '101'
+    footnote: '163'
   excuse_second_checkbox:
-    footnote: '102'
+    footnote: '164'
   excuse_modified:
-    footnote: '103'
+    footnote: '165'
   excuse_third_checkbox:
-    footnote: '104'
+    footnote: '166'
   excuse_insurance:
-    footnote: '105'
+    footnote: '167'
   excuse_fourth_checkbox:
-    footnote: '106'
+    footnote: '168'
   excuse_fifth_checkbox:
-    footnote: '107'
+    footnote: '169'
   guided_capacity_intro:
-    footnote: '109'
+    footnote: '170'
   guided_capacity_opening:
-    footnote: '110'
+    footnote: '171'
   capacity_minor:
-    footnote: '111'
+    footnote: '172'
   capacity_decision:
-    footnote: '112'
+    footnote: '173'
     variants:
     - fact_key: answer:capacity_incapacitated
       equals: 'yes'
-      footnote: '115'
+      footnote: '176'
   capacity_incapacitated:
-    footnote: '113'
+    footnote: '174'
   capacity_disclosure:
-    footnote: '114'
-  capacity_staff_help:
-    footnote: '116'
+    footnote: '175'
   capacity_finish:
-    footnote: '117'
+    footnote: '178'
   guided_waiver_intro:
-    footnote: '118'
+    footnote: '179'
   waiver_payment_without_penalty:
-    footnote: '119'
+    footnote: '182'
   waiver_decision:
-    footnote: '120'
+    footnote: '183'
   waiver_finish:
-    footnote: '121'
+    footnote: '184'
   guided_oral_modification_intro:
-    footnote: '122'
-  guided_oral_modification_change:
-    footnote: '123'
+    footnote: '185'
   oral_modification_agreement:
-    footnote: '124'
+    footnote: '186'
   oral_modification_decision:
-    footnote: '125'
+    footnote: '187'
   oral_modification_finish:
-    footnote: '126'
+    footnote: '188'
   guided_tender_payment_intro:
-    footnote: '127'
+    footnote: '189'
   tender_payment_refused:
-    footnote: '128'
+    footnote: '191'
   tender_payment_decision:
-    footnote: '129'
+    footnote: '192'
   tender_payment_finish:
-    footnote: '130'
+    footnote: '193'
   guided_language_1632_intro:
-    footnote: '131'
+    footnote: '194'
   language_english:
-    footnote: '132'
+    footnote: '195'
   language_negotiation:
-    footnote: '133'
+    footnote: '197'
   language_negotiation_no:
-    footnote: '134'
+    footnote: '198'
   language_contract:
-    footnote: '135'
+    footnote: '199'
   language_1632_decision:
-    footnote: '136'
+    footnote: '200'
   language_translation_present:
-    footnote: '137'
+    footnote: '201'
   laches_resolve:
-    footnote: '38'
+    footnote: '82'
   laches_statements_resolve:
-    footnote: '39'
+    footnote: '83'
   laches_lost_info_resolve:
-    footnote: '40'
+    footnote: '84'
   mitigation_contact_resolve:
-    footnote: '52'
+    footnote: '104'
     variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      footnote: '58'
+      footnote: '110'
   mitigation_settlement_resolve:
-    footnote: '49'
+    footnote: '101'
     variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      footnote: '55'
+      footnote: '107'
   common_counts_renege_resolve:
-    footnote: '65'
+    footnote: '117'
   common_counts_insurance_resolve:
-    footnote: '67'
+    footnote: '120'
   excuse_unconsented_change_resolve:
-    footnote: '100'
+    footnote: '162'
   excuse_modified_resolve:
-    footnote: '103'
+    footnote: '165'
   excuse_insurance_resolve:
-    footnote: '105'
-  guided_failure_to_mitigate_parent:
-    footnote: '61'
-  guided_common_counts_parent:
-    footnote: '71'
-  guided_excuse_breach_parent:
-    footnote: '108'
+    footnote: '167'
   guided_standing_privity_intro:
-    footnote: v3:10
+    footnote: '16'
   standing_first:
-    footnote: v3:12
+    footnote: '20'
     variants:
     - fact_key: complaint:OWNERSHIP
       equals: 'yes'
-      footnote: v3:11
+      footnote: '18'
   standing_second_buyer:
-    footnote: v3:13
+    footnote: '22'
   standing_original_choice:
-    footnote: v3:14
+    footnote: '23'
   guided_failure_to_state_cause_intro:
-    footnote: v3:18
+    footnote: '27'
   cause_buyer_explanation:
-    footnote: v3:19
+    footnote: '28'
   cause_original_explanation:
-    footnote: v3:20
+    footnote: '30'
   cause_breach_first:
-    footnote: v3:21
+    footnote: '33'
   cause_breach_second_buyer:
-    footnote: v3:22
+    footnote: '37'
   cause_breach_open_choice:
-    footnote: v3:23
+    footnote: '41'
   cause_breach_dates_choice:
-    footnote: v3:24
+    footnote: '44'
   cause_breach_attachment_checkbox:
-    footnote: v3:25
+    footnote: '49'
   cause_common_first:
-    footnote: v3:26
+    footnote: '52'
   cause_common_second_buyer:
-    footnote: v3:27
+    footnote: '55'
   cause_common_attachment_checkbox:
-    footnote: v3:28
+    footnote: '59'
   cause_recent_debt_choice:
-    footnote: v3:29
+    footnote: '61'
   guided_identity_theft_intro:
-    footnote: v4:32
+    footnote: '67'
   identity_stolen_card:
-    footnote: v4:33
+    footnote: '68'
   identity_theft_decision:
-    footnote: v4:34
-  guided_wrong_party_intro:
-    footnote: v4:41
-  wrong_party_identity_choice:
-    footnote: v4:42
-  wrong_party_account_choice:
-    footnote: v4:43
-  common_counts_fourth_checkbox:
     footnote: '69'
+    variants:
+    - fact_key: rule:identity
+      equals: 'no'
+      footnote: '71'
+  guided_wrong_party_intro:
+    footnote: '74'
+  wrong_party_identity_choice:
+    footnote: '75'
+  wrong_party_account_choice:
+    footnote: '76'
+  common_counts_fourth_checkbox:
+    footnote: '123'
+    variants:
+    - fact_key: selection:identity_theft
+      equals: 'no'
+      footnote: '124'
   mistake_decision:
-    footnote: v3:31
+    footnote: '66'
   standing_original_first:
-    footnote: v3:15
+    footnote: '25'
   standing_original_second:
-    footnote: v3:16
-  identity_negative_choice:
-    footnote: v4:36
-  identity_negative_notice:
-    footnote: v4:37
-  identity_account_choice:
-    footnote: v4:38
-  identity_account_notice:
-    footnote: v4:40
+    footnote: '26'
   wrong_party_recognized_choice:
-    footnote: v4:43
+    footnote: '76'
   wrong_party_recognized_notice:
-    footnote: v4:44
+    footnote: '78'
   identity_clinic_notice:
-    footnote: v4:35
+    footnote: '73'
   wrong_party_clinic_notice:
-    footnote: v4:45
-  identity_recognized_choice:
-    footnote: v4:38
-  identity_recognized_notice:
-    footnote: v4:39
+    footnote: '80'
+  capacity_staff:
+    footnote: '177'
 information_screens:
-- laches_finish
 - fraud_finish
-- mitigation_first_no
-- mitigation_second_no
 - common_counts_finish
-- rescission_no_request
-- rescission_granted
-- consideration_used
-- consideration_intended
-- accord_finish
 - excuse_finish_claim
-- capacity_finish
-- waiver_finish
-- oral_modification_finish
-- tender_payment_finish
 - language_english
 - language_negotiation_no
-- language_translation_present
 - cause_buyer_explanation
 - cause_original_explanation
 - identity_clinic_notice
@@ -386,10 +373,7 @@ information_screens:
 - identity_account_notice
 - wrong_party_recognized_notice
 - identity_recognized_notice
-parent_screens:
-  guided_failure_to_mitigate_parent: failure_to_mitigate
-  guided_common_counts_parent: common_counts
-  guided_excuse_breach_parent: excuse_breach
+parent_screens: {}
 extra_screens:
   guided_capacity_opening:
     defense: capacity
@@ -413,17 +397,10 @@ extra_screens:
         When you’re ready, click the “Next” button to choose your answer.
 
         '
-  guided_oral_modification_change:
-    defense: oral_modification
-    bodies:
-    - text: 'Earlier, you said that [PLAINTIFF] agreed to change the original contract but is not honoring
-        the new agreement.
-
-        The following question asks whether that change or another was agreed to during a conversation.'
-excluded_footnotes: []
-clarification_footnote: v4:0
-sol_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v3.docx
-revision_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v3.docx
-shared_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx
-identity_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx
-wrong_party_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx
+excluded_footnotes:
+- '145'
+sol_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
+revision_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
+shared_source: docs/source-material/2026-12-14/2026.12.14 Interface-Behavior.docx
+identity_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
+wrong_party_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx

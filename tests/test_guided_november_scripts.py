@@ -33,7 +33,7 @@ def submit(current, *values):
 def test_scope_and_source_are_november_14():
     assert [d['number'] for d in DEFENSES.values()] == list(range(1,22))
     assert {'standing_privity', 'failure_to_state_cause', 'wrong_party', 'identity_theft'} <= DEFENSES.keys()
-    assert '2026.11.14' in CONTENT['source']
+    assert '2026.12.14' in CONTENT['source']
     assert 'Consider raising this defense' in CONTENT['nodes']['statute_of_limitations_intro']['explanation']
     assert 'Ambiguity means something is unclear' in CONTENT['nodes']['ambiguity_intro']['explanation']
     assert 'Laches may apply if:' in CONTENT['nodes']['laches_intro']['explanation']
@@ -57,12 +57,13 @@ def test_common_counts_broad_first_offer_and_parent_derive_from_choices(selected
     current = reach('common_counts')
     assert current.current == 'common_counts_first_checkbox'
     assert 'miscalculate' in ' '.join(current.page()['body'])
-    current = submit(current, selected, 'no', 'no')
+    current = submit(current, selected, 'no', 'no', 'no', 'no', 'no', 'no')
     assert current.current == DEFENSES['common_counts']['summary']
     choices = current.session.checkbox_selections['common_counts']
     assert choices == {'first': 'include' if selected == 'yes' else 'exclude',
+                       'second': 'exclude', 'third': 'exclude', 'fourth': 'exclude', 'fifth': 'exclude',
                        'main': 'include' if selected == 'yes' else 'exclude'}
-    assert len(current.page()['rows']) == 6
+    assert len(current.page()['rows']) == 7
     assert next(r for r in current.page()['rows'] if r['id'] == 'main')['edit_index'] is None
 
 
@@ -79,15 +80,17 @@ def test_excuse_offers_second_and_fifth_without_factual_screening():
     assert current.session.checkbox_selections['excuse_breach'] == {'second': 'exclude', 'fifth': 'include', 'main': 'include'}
 
 
-def test_fraud_fact_alone_does_not_offer_common_counts_fifth():
+def test_reported_fraud_is_reused_even_when_fraud_defense_is_declined():
     current = reach('fraud')
     current = submit(current, 'yes', 'no')
     # Keep the factual Yes, but explicitly decline the Fraud defense.
     while current.current != DEFENSES['common_counts']['intro']:
         current = submit(current, default_answer(current))
-    current = submit(current, 'continue', 'no', 'no', 'no')
-    assert current.current == DEFENSES['common_counts']['summary']
-    assert 'fifth' not in current.session.checkbox_selections['common_counts']
+    current = submit(current, 'continue', 'no', 'no', 'no', 'no', 'no', 'no')
+    assert current.current == 'common_counts_fifth_checkbox'
+    assert 'Earlier, you reported' in ' '.join(current.page()['body'])
+    current = submit(current, 'no')
+    assert current.session.checkbox_selections['common_counts']['fifth'] == 'exclude'
 
 
 def test_selected_fraud_offers_common_counts_fifth_and_requires_separate_choice():
@@ -95,8 +98,9 @@ def test_selected_fraud_offers_common_counts_fifth_and_requires_separate_choice(
     current = submit(current, 'yes', 'yes')
     while current.current != DEFENSES['common_counts']['intro']:
         current = submit(current, default_answer(current))
-    current = submit(current, 'continue', 'no', 'no', 'no')
+    current = submit(current, 'continue', 'no', 'no', 'no', 'no', 'no', 'no')
     assert current.current == 'common_counts_fifth_checkbox'
+    assert 'Earlier, you reported' in ' '.join(current.page()['body'])
     assert not current.session.checkbox_selections['common_counts'].get('fifth')
     current = submit(current, 'no')
     assert current.session.checkbox_selections['common_counts']['main'] == 'exclude'
@@ -128,10 +132,8 @@ def test_mitigation_nested_options_derive_parent_and_keep_consolidation_wording(
 
 def test_mitigation_contact_uncertainty_gets_clarification_then_second_offer():
     current = reach('failure_to_mitigate')
-    current = submit(current, 'no', 'continue', 'unknown')
-    assert current.current == 'mitigation_contact_help_help'
-    assert current.page()['input_type'] == 'continue'
-    current = submit(current, 'continue', 'unknown')
+    current = submit(current, 'no', 'no', 'unknown')
+    assert current.page()['input_type'] == 'choice'
     assert current.current == 'mitigation_second_checkbox'
     assert current.session.defense_answers['mitigation_contact'] == 'unknown'
 
@@ -167,12 +169,12 @@ def test_capacity_minor_skips_mental_condition_and_staff_referral_blocks():
     current = submit(reach('capacity'), 'continue', 'yes')
     assert current.current == 'capacity_decision'
     current = submit(reach('capacity'), 'continue', 'no', 'yes', 'no')
-    assert current.current == 'capacity_staff_help'
+    assert current.current == 'capacity_staff'
     current = submit(current, 'unknown')
-    assert current.current == 'capacity_staff_help'
-    current = submit(current, 'resolved')
+    assert current.current == 'capacity_staff_dec13_unresolved_help'
+    current = submit(current, 'retry', 'no')
     assert current.current == DEFENSES['capacity']['summary']
-    assert not current.session.checkbox_selections.get('capacity')
+    assert current.session.checkbox_selections['capacity']['main'] == 'exclude'
 
 
 def test_full_affirmative_path_exceeds_old_history_limit_and_final_review_has_every_box():
@@ -219,25 +221,22 @@ def test_unresolved_shared_consolidation_returns_to_intake_then_resumes():
     assert 'debt consolidation company' in current.page()['title']
 
 
-def test_changed_fraud_selection_invalidates_dependent_common_counts_option():
+def test_changed_fraud_selection_retains_the_independent_common_counts_choice():
     current = submit(reach('fraud'), 'yes', 'yes')
     while current.current != DEFENSES['common_counts']['intro']:
         current = submit(current, default_answer(current))
-    current = submit(current, 'continue', 'no', 'no', 'no', 'yes')
+    current = submit(current, 'continue', 'no', 'no', 'no', 'no', 'no', 'no', 'yes')
     assert current.session.checkbox_selections['common_counts']['fifth'] == 'include'
     index = next(i for i,a in enumerate(current.history) if a.node_id == 'fraud_decision')
     current = edit_review({}, GuidedEditRequest(history=current.history, edit_index=index, value='no'))
-    while current.current != DEFENSES['common_counts']['summary']:
+    for _ in range(80):
+        if current.current == DEFENSES['common_counts']['summary']:
+            break
         current = submit(current, default_answer(current))
-    assert 'fifth' not in current.session.checkbox_selections['common_counts']
-    assert current.session.checkbox_selections['common_counts']['main'] == 'exclude'
-    # Reoffering the box needs a fresh explicit choice.
-    index = next(i for i,a in enumerate(current.history) if a.node_id == 'fraud_decision')
-    current = edit_review({}, GuidedEditRequest(history=current.history, revision=current.revision, edit_index=index, value='yes'))
-    while current.current != 'common_counts_fifth_checkbox':
-        assert current.current != DEFENSES['common_counts']['summary']
-        current = submit(current, default_answer(current))
-    assert 'fifth' not in current.session.checkbox_selections['common_counts']
+    assert current.current == DEFENSES['common_counts']['summary']
+    assert current.session.checkbox_selections['common_counts']['fifth'] == 'include'
+    assert current.session.checkbox_selections['common_counts']['main'] == 'include'
+    assert current.session.checkbox_selections['fraud']['main'] == 'exclude'
 
 
 @pytest.mark.parametrize('defense', ['rescission', 'accord_satisfaction'])
@@ -249,7 +248,7 @@ def test_later_sections_reuse_consolidation_resolved_in_mitigation(defense):
 
 
 def test_unrelated_edit_retains_explicitly_uncertain_mitigation_contact():
-    current = submit(reach('failure_to_mitigate'), 'no', 'continue', 'unknown', 'continue', 'unknown', 'no')
+    current = submit(reach('failure_to_mitigate'), 'no', 'no', 'unknown', 'no')
     assert current.current == DEFENSES['failure_to_mitigate']['summary']
     index = next(i for i,a in enumerate(current.history) if a.node_id == 'guided_plaintiff')
     current = edit_review({}, GuidedEditRequest(history=current.history, edit_index=index, value='Renamed Bank'))

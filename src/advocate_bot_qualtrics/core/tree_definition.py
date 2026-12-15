@@ -47,6 +47,7 @@ class CheckboxDefinition(BaseModel):
     defense_id: str = Field(min_length=1)
     checkbox_id: str = Field(min_length=1)
     label: str = Field(min_length=1)
+    include_on: Literal["yes", "no"] = "yes"
 
 
 class QuestionVariant(BaseModel):

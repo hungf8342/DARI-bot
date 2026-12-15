@@ -63,7 +63,7 @@ def test_eligibility_response_preamble_stays_on_its_footnote_screen(defense, nod
     assert phrase in ' '.join(following.page()['body'])
     assert TREE.node(following.current).selection_checkboxes
     assert all(text not in following.page()['body'] for text in response)
-    assert following.page()['title'].startswith('Do you want to check off')
+    assert following.page()['title'].startswith(('Do you want to argue', 'Do you want to raise'))
 
 
 def test_aggregate_laches_outcome_has_its_own_footnote_screen():
@@ -92,21 +92,21 @@ def test_mitigation_outcomes_stay_on_their_own_checkbox_screens():
     assert all(response == [] for response in current.page()['answer_responses'].values())
     current = submit(current, 'yes')
     assert current.current == 'mitigation_first_checkbox'
-    assert 'first indented checkbox may apply' in ' '.join(current.page()['body'])
+    assert 'This argument may apply' in ' '.join(current.page()['body'])
     assert 'debt consolidation company' in ' '.join(current.page()['body'])
     assert current.page()['answer_responses']['no'] == []
     current = submit(current, 'no')
     assert current.current == 'mitigation_contact'
     current = submit(current, 'no')
     assert current.current == 'mitigation_second_checkbox'
-    assert 'second indented checkbox may apply' in ' '.join(current.page()['body'])
+    assert 'This argument may apply' in ' '.join(current.page()['body'])
 
 
 def test_conditional_followup_uses_the_full_source_header():
     current = submit(reach('lack_of_consideration'), 'no')
     assert current.current == 'consideration_other_user'
-    assert current.page()['title'] == 'You said you have not used this card. Did you open the account explicitly for another person to use?'
-    assert current.page()['body'] == []
+    assert current.page()['title'] == 'Did you open the account explicitly for another person to use?'
+    assert 'another person who used it?' in ' '.join(current.page()['body'])
 
 
 def test_general_guidance_remains_with_its_own_checkbox():
@@ -122,10 +122,10 @@ def test_referral_has_its_own_screen_and_staff_confirmation_remains_required():
     response = current.page()['answer_responses']['no']
     assert response == []
     next_page = advance_updated(current, 'no')
-    assert next_page.current == 'capacity_staff_help'
-    assert 'Please raise your hand' in ' '.join(next_page.page()['body'])
+    assert next_page.current == 'capacity_staff'
+    assert 'public record' in ' '.join(next_page.page()['body'])
     assert all(text not in next_page.page()['body'] for text in response)
-    assert advance_updated(next_page, 'unknown').current == 'capacity_staff_help'
+    assert advance_updated(next_page, 'unknown').current == 'capacity_staff_dec13_unresolved_help'
 
 
 def test_dynamic_language_preview_is_validated_and_never_changes_research_records(tmp_path):
@@ -230,7 +230,7 @@ def test_sol_main_checkbox_shares_page_with_its_complete_lead_in(creditor):
     if creditor == 'original':
         assert 'You agree with the complaint' not in body
         assert 'People in this situation often raise this defense' in body
-        assert 'You said your last payment was on or before 2025-09-20' in body
+        assert 'You said your last payment was on or before September 20, 2025' in body
     else:
         assert 'Debt buyers often sue on older accounts' in body
         assert 'You are being sued by a debt buyer' in body
@@ -247,7 +247,7 @@ def test_sol_personal_timing_lead_in_is_on_main_checkbox_page(timing):
     current = advance_updated(current, timing)
     assert current.current == 'statute_of_limitations_decision'
     assert 'People in this situation often raise this defense' in ' '.join(current.page()['body'])
-    assert ('You said your last payment was on or before 2025-09-20' if timing == 'no' else 'You’re not sure whether your last payment') in ' '.join(current.page()['body'])
+    assert ('You said your last payment was on or before September 20, 2025' if timing == 'no' else 'You’re not sure whether your last payment') in ' '.join(current.page()['body'])
 
 
 @pytest.mark.parametrize('main,group', [('yes','yes'), ('yes','no')])
@@ -317,7 +317,7 @@ def test_sol_first_third_selection_keeps_later_instruction_blocks_on_next_screen
         following = advance_updated(following,'yes')
     else:
         assert following.current == 'sol_written'
-        assert following.page()['title'] == 'Statute of Limitations defense for oral contracts'
+        assert following.page()['title'] == 'Do you want to raise a Statute of Limitations defense for oral contracts?'
         assert 'defense for oral contracts does not apply' in ' '.join(following.page()['body'])
         following = advance_updated(following, 'no')
     assert following.current == DEFENSES['statute_of_limitations']['summary']

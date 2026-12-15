@@ -7,16 +7,18 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from threading import RLock
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
+from advocate_bot_qualtrics.config import PROJECT_ROOT
+
 from .workflow import (
-    COMPLETE, CONTENT, CONTINUE_PAGES, DEFENSES, PRELIMINARY_FIELDS, GuidedAdvanceRequest,
-    ClickthroughReview, advance_review, TREE, PARENT_SCREENS, ACTION_SCREENS,
+    COMPLETE, CONTENT, CONTINUE_PAGES, DEFENSES, INTERFACE, PRELIMINARY, PRELIMINARY_FIELDS,
+    ClickthroughReview, recorded_progress, TREE, PARENT_SCREENS, ACTION_SCREENS,
 )
 from .sol_dependency_map import affected_checkboxes
 
@@ -31,6 +33,10 @@ RESPONSE_COLUMNS = ['SESSION.ID', 'RESPONSE.ITEM.ID', 'RESPONSE.ITEM.VALUE',
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec='milliseconds')
+
+
+class SessionExpiredError(ValueError):
+    """An idle record is final and cannot receive more answers."""
 
 
 class CollectionContext(BaseModel):
@@ -81,15 +87,7 @@ def snapshot(current: ClickthroughReview) -> tuple[dict, dict, set[str]]:
     Walk only previously visited continuation pages. This does not confirm anything
     in the actual workflow; it prevents retained future defenses appearing invalid.
     """
-    effective = current
-    if current.revision:
-        visited = {a.node_id for a in current.revision.previous_history}
-        visited.update(r.answer.node_id for r in current.revision.saved_answers)
-        for _ in range(400):
-            if effective.current not in CONTINUE_PAGES or effective.current not in visited:
-                break
-            effective = advance_review(current.defaults, GuidedAdvanceRequest(
-                history=effective.history, revision=effective.revision, value='continue'))
+    effective = recorded_progress(current)
     values = {item_id(a.node_id): a.value for a in effective.history
               if a.node_id not in CONTINUE_PAGES}
     # Preliminary answers stay facts even when a revised route no longer asks them.
@@ -158,13 +156,20 @@ class ResearchCollection:
         self.directory.mkdir(parents=True, exist_ok=True)
         self.lock = RLock()
         digest = hashlib.sha256()
-        for filename in ('base_tree.yaml', 'intake_fields.yaml',
+        for filename in ('base_tree.yaml', 'intake_fields.yaml', 'interface_behavior.yaml',
                          'defense_content.yaml', 'script_formatting.yaml',
                          'script_formatting.py', 'screen_layout.yaml', 'sol_checkbox_dependencies.yaml',
                          'workflow.py', 'affirmative_defenses.py', 'sol_dependency_map.py',
                          'session.py', 'preliminary.py', 'rendering.py', 'research_collection.py'):
             digest.update(Path(__file__).with_name(filename).read_bytes())
-        self.version = 'guided-21-defenses-2026-11-14-1-5-v3-shared-identity-wrong-party-v4-' + digest.hexdigest()[:16]
+        digest.update((PROJECT_ROOT / 'src/advocate_bot_qualtrics/core/tree_definition.py').read_bytes())
+        for filename in ('scripts/run_clickthrough.py', 'scripts/assets/clickthrough/app.js',
+                         'scripts/assets/clickthrough/index.html', 'scripts/assets/clickthrough/style.css'):
+            digest.update((PROJECT_ROOT / filename).read_bytes())
+        for source in sorted({CONTENT['source'], PRELIMINARY['source'], INTERFACE['source']}):
+            digest.update((PROJECT_ROOT / source).read_bytes())
+        source_date = Path(CONTENT['source']).parent.name
+        self.version = f'guided-21-defenses-{source_date}-{digest.hexdigest()[:16]}'
         with self.connect() as db:
             db.executescript('''
                 CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT NOT NULL);
@@ -175,6 +180,7 @@ class ResearchCollection:
             ''')
         with self.lock:
             self.export()
+        self.expire_idle()
 
     @contextmanager
     def connect(self):
@@ -186,35 +192,96 @@ class ResearchCollection:
             db.close()
 
     def start(self, session_id: UUID):
+        expired = False
         with self.lock, self.connect() as db:
             row = db.execute('SELECT data FROM sessions WHERE id=?', (str(session_id),)).fetchone()
             if row:
                 data = json.loads(row[0])
-                data['session']['SESSION.END.TIME'] = ''
+                expired = self._expire_data(db, session_id, data, datetime.fromisoformat(now()))
+                if not expired:
+                    data['session']['SESSION.END.TIME'] = ''
             else:
                 data = {'session': dict(zip(SESSION_COLUMNS, [str(session_id), now(), '', 'No', self.version])),
                         'values': {}, 'revisions': {}, 'defenses': {
                             name: {'CHECKED': '', 'CHANGED': 0, 'TREE.PROJECTION': ''} for name in DEFENSES}}
             for name in DEFENSES:
                 data['defenses'].setdefault(name, {'CHECKED': '', 'CHANGED': 0, 'TREE.PROJECTION': ''})
+            if not expired:
+                data['last_activity_at'] = now()
             self.save(db, session_id, data)
         self.refresh()
+        return not expired
+
+    def _expire_data(self, db, session_id, data, at):
+        if data.get('expired'):
+            return True
+        last = data.get('last_activity_at')
+        if not last:
+            return False  # Historical records are not retrospectively expired.
+        deadline = datetime.fromisoformat(last) + timedelta(seconds=INTERFACE['idle_seconds'])
+        if at <= deadline:
+            return False
+        ended = deadline.isoformat(timespec='milliseconds')
+        data['expired'] = True
+        data['session']['SESSION.END.TIME'] = data['session']['SESSION.END.TIME'] or ended
+        blank = {spec['field'] for spec in PRELIMINARY_FIELDS.values()
+                 if not data['values'].get(spec['field'])}
+        for name, fields in data['defenses'].items():
+            for field in ('CHECKED', 'TREE.PROJECTION'):
+                if fields[field] == '':
+                    fields[field] = 'NA'
+                    blank.add(f'DEFENSE.{name}.{field}')
+        for key in sorted(blank):
+            data['values'][key] = 'NA'
+            revision = data['revisions'].get(key, -1) + 1
+            data['revisions'][key] = revision
+            event = dict(zip(RESPONSE_COLUMNS, [str(session_id), key, 'NA', 'Program calculation',
+                                                revision, ended, 'NA', ended]))
+            db.execute('INSERT INTO responses(session_id, data) VALUES (?, ?)',
+                       (str(session_id), json.dumps(event)))
+        return True
+
+    def expire_idle(self):
+        changed = False
+        with self.lock, self.connect() as db:
+            for sid, raw in db.execute('SELECT id, data FROM sessions').fetchall():
+                data = json.loads(raw)
+                if not data.get('expired') and self._expire_data(db, sid, data, datetime.fromisoformat(now())):
+                    self.save(db, sid, data)
+                    changed = True
+        if changed:
+            self.refresh()
+
+    def visit(self, session_id, current):
+        if not self.start(session_id):
+            self.refresh()
+            raise SessionExpiredError('This review expired after 24 hours without activity. Start a new review.')
+        if current.current == COMPLETE:
+            with self.lock, self.connect() as db:
+                data = json.loads(db.execute('SELECT data FROM sessions WHERE id=?', (str(session_id),)).fetchone()[0])
+                data['session']['SESSION.COMPLETED'] = 'Yes'
+                self.save(db, session_id, data)
+            self.refresh()
 
     @staticmethod
     def save(db, session_id, data):
         db.execute('INSERT OR REPLACE INTO sessions VALUES (?, ?)', (str(session_id), json.dumps(data)))
 
     def record(self, context: CollectionContext, current: ClickthroughReview, node: str, value: str):
+        self.expire_idle()
         values, defenses, pending = snapshot(current)
         submitted = item_id(node)
         with self.lock, self.connect() as db:
-            if db.execute('SELECT 1 FROM operations WHERE session_id=? AND event_id=?',
-                          (str(context.session_id), str(context.event_id))).fetchone():
-                return
             row = db.execute('SELECT data FROM sessions WHERE id=?', (str(context.session_id),)).fetchone()
             if not row:
                 raise ValueError('Start a collection session before recording answers.')
             data = json.loads(row[0])
+            if data.get('expired'):
+                raise SessionExpiredError('This review expired after 24 hours without activity. Start a new review.')
+            if db.execute('SELECT 1 FROM operations WHERE session_id=? AND event_id=?',
+                          (str(context.session_id), str(context.event_id))).fetchone():
+                return
+            data['last_activity_at'] = now()
             for name in DEFENSES:
                 data['defenses'].setdefault(name, {'CHECKED': '', 'CHANGED': 0, 'TREE.PROJECTION': ''})
             previous = data['values']
@@ -275,7 +342,8 @@ class ResearchCollection:
             if not row:
                 raise ValueError('Unknown collection session.')
             data = json.loads(row[0])
-            data['session']['SESSION.END.TIME'] = now()
+            if not data.get('expired'):
+                data['session']['SESSION.END.TIME'] = now()
             self.save(db, session_id, data)
         self.refresh()
 

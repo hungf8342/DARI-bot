@@ -130,6 +130,8 @@ def script_condition(session: InteractiveSessionState, key: str) -> str:
         values = [script_fact(session, "complaint:" + tag) for tag in tags]
         return "no" if "yes" in values else "yes" if values == ["no", "no"] else "unknown"
     if rule == "cause_recent_debt":
+        if script_condition(session, "rule:cause_both_dates_missing") == "yes":
+            return "yes"
         tags = ("LAST-PAYMENT-DATE", "BREACH-DATE")
         for tag in tags:
             entry = session.preliminary_fields.get(tag)
@@ -144,15 +146,13 @@ def script_condition(session: InteractiveSessionState, key: str) -> str:
         return "yes" if (script_fact(session, "complaint:" + tag) == "yes"
                          and entry and isinstance(entry.complaint_value, date)) else "no"
     if rule == "identity":
-        if "identity_stolen_card" in session.defense_answers:
-            return session.defense_answers["identity_stolen_card"]
-        suspicion = session.defense_answers.get("identity_suspected")
-        if suspicion in {"yes", "no"}:
-            return suspicion
-        return "no" if script_fact(session, "field:RECOGNIZE") == "yes" else "unknown"
-    if rule == "fraud":
-        if script_condition(session, "rule:identity") == "yes":
+        stolen = session.defense_answers.get("identity_stolen_card",
+                                            session.defense_answers.get("identity_suspected"))
+        recognized = script_fact(session, "field:RECOGNIZE")
+        if stolen == "yes" or recognized == "no":
             return "yes"
+        return "no" if stolen in {None, "no"} and recognized == "yes" else "unknown"
+    if rule == "fraud":
         return session.defense_answers.get("fraud_hidden_facts", "unknown")
 
     def any_yes(keys: list[str]) -> str:
@@ -233,7 +233,7 @@ def sync_checkbox_parents(session: InteractiveSessionState, structures: dict, *,
             if node and answer in {"yes", "no"}:
                 for box in node.selection_checkboxes:
                     if box.defense_id == name:
-                        explicit[box.checkbox_id] = "include" if answer == "yes" else "exclude"
+                        explicit[box.checkbox_id] = "include" if answer == box.include_on else "exclude"
         for parent in set(parents.values()):
             choices.pop(parent, None)
         choices.update(explicit)

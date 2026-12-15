@@ -47,16 +47,18 @@ def section_bounds(paragraphs):
 
 def test_sol_uses_the_current_november15_v2_source():
     module=runpy.run_path(str(ROOT/'scripts/extract_script_formatting.py'))
-    assert CONTENT['sol_source'].endswith('-v3.docx')
+    assert CONTENT['sol_source'].endswith('2026.12.14 Affirmative-Defense-Scripts.docx')
     assert module['extract_prototype_formatting']()==SOURCE_FORMATTING
     assert hashlib.sha256((ROOT/CONTENT['sol_source']).read_bytes()).hexdigest()==SOURCE_FORMATTING['sol_source_sha256']
 
 
-def test_other_fourteen_defenses_retain_their_november14_nodes_and_routes():
-    labels={'Statute of Limitations', 'Identity Theft', 'Standing and Privity', 'Wrong Party', 'Mistake', 'Failure to State a Cause of Action', 'Ambiguity'}
-    nodes=[n.model_dump() for n in TREE.nodes if n.discussion_topic not in labels]
-    digest=hashlib.sha256(json.dumps(nodes,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-    assert digest=='9b64a706b4f3f6afc110011cc9b75bd3cebee40479ecb946c0c9b8893da9de8c'
+def test_later_defenses_remain_available_with_the_december_explicit_choices():
+    from advocate_bot_qualtrics.practice_areas.consumer_debt.workflow import DEFENSES
+    for defense in list(DEFENSES)[7:]:
+        assert TREE.node(defense + '_intro').discussion_topic == DEFENSES[defense]['label']
+    for node in ('laches_finish', 'accord_finish', 'waiver_finish', 'oral_modification_finish', 'tender_payment_finish'):
+        assert TREE.node(node).kind == 'choice'
+        assert TREE.node(node).selection_checkboxes
 
 
 @pytest.mark.parametrize('payment,timing',[('2024-03-15',None),('2026-07-01',None),('missing','unknown')])
@@ -185,7 +187,7 @@ def test_sol_source_version_transition_preserves_historical_research(tmp_path):
     new_sid=uuid4();current.start(new_sid)
     sessions={r['SESSION.ID']:r for r in rows(tmp_path,'sessions.csv')}
     assert sessions[str(sid)]['SESSION.TREE.VERSION']==old.version
-    assert sessions[str(new_sid)]['SESSION.TREE.VERSION'].startswith('guided-21-defenses-2026-11-14-1-5-v3-shared-identity-wrong-party-v4-')
+    assert sessions[str(new_sid)]['SESSION.TREE.VERSION'].startswith('guided-21-defenses-2026-12-14-')
     assert rows(tmp_path,'responses.csv')==historical
     with current.connect() as db:
         restored=json.loads(db.execute('SELECT data FROM sessions WHERE id=?',(str(sid),)).fetchone()[0])

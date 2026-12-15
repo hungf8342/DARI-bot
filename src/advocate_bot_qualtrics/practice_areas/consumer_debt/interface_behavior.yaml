@@ -1,0 +1,191 @@
+source: docs/source-material/2026-12-14/2026.12.14 Interface-Behavior.docx
+clarification_title: Ready to return to the pending question?
+idle_seconds: 86400
+response_labels:
+  guided_ownership_claim:
+    'yes': Yes, the complaint states ownership and the right to collect
+    'no': No, the complaint does not state both
+    unknown: I’m not sure about this answer
+  guided_statement:
+    'yes': Yes, a final statement is attached
+    'no': No, a final statement is not attached
+    unknown: I’m not sure about this answer
+  guided_ownership_proof:
+    'yes': Yes, ownership proof is attached
+    'no': No, ownership proof is not attached
+    unknown: I’m not sure about this answer
+  guided_verified:
+    'yes': Yes, the complaint is verified
+    'no': No, the complaint is not verified
+    unknown: I’m not sure about this answer
+  guided_consolidation:
+    'yes': Yes, I’m working with a debt consolidation company
+    'no': No, I’m not working with a debt consolidation company
+    unknown: I’m not sure about this answer
+  guided_recognize:
+    'yes': Yes, I recognize this as an account I opened
+    'no': No, I don’t recognize this as an account I opened
+    unknown: I’m not sure about this answer
+  guided_oral:
+    'yes': Yes, I opened it orally without a written contract
+    'no': No, I did not open it orally without a written contract
+    unknown: I’m not sure about this answer
+  sol_payment_estimate_agree:
+    'yes': Yes, that last-payment date is correct
+    'no': No, that last-payment date is incorrect
+    unknown: I’m not sure about this answer
+  sol_payment_age:
+    'yes': Yes, I last paid after [COMPLAINT.DATE - 1 year]
+    'no': No, I last paid on or before [COMPLAINT.DATE - 1 year]
+    unknown: I’m not sure about this answer
+  identity_stolen_card:
+    'yes': Yes, someone stole my card to make purchases without my permission
+    'no': No, nobody stole my card to make purchases without my permission
+    unknown: I’m not sure about this answer
+  identity_suspected:
+    'yes': Yes, I suspect identity theft
+    'no': No, I don’t suspect identity theft
+    unknown: I’m not sure about this answer
+  wrong_party_owner:
+    'yes': Yes, someone else opened the account
+    'no': No, someone else did not open the account
+    unknown: I’m not sure about this answer
+  laches:
+    'yes': Yes, I’m locked out of my online portal
+    'no': No, I’m not locked out of my online portal
+    unknown: I’m not sure about this answer
+  laches_statements:
+    'yes': Yes, I rely only on [PLAINTIFF]’s statements
+    'no': No, I don’t rely only on [PLAINTIFF]’s statements
+    unknown: I’m not sure about this answer
+  laches_lost_info:
+    'yes': Yes, [PLAINTIFF]’s delay in suing makes my account information harder to find
+    'no': No, [PLAINTIFF]’s delay in suing does not make my account information harder to find
+    unknown: I’m not sure about this answer
+  fraud_hidden_facts:
+    'yes': Yes, [PLAINTIFF] gave false information or left out important account information
+    'no': No, [PLAINTIFF] did not give false information or leave out important account information
+    unknown: I’m not sure about this answer
+  mitigation_settlement:
+    'yes': Yes, [PLAINTIFF] sued after rejecting my settlement offer
+    'no': No, [PLAINTIFF] did not sue after rejecting my settlement offer
+    unknown: I’m not sure about this answer
+  mitigation_contact:
+    'yes': Yes, [PLAINTIFF] tried to call or email me to negotiate before suing
+    'no': No, [PLAINTIFF] did not try to call or email me to negotiate before suing
+    unknown: I’m not sure about this answer
+  common_counts_renege:
+    'yes': Yes, the plaintiff agreed to a lower payment but is now asking for more
+    'no': No, the plaintiff did not agree to a lower payment and then ask for more
+    unknown: I’m not sure about this answer
+  common_counts_insurance:
+    'yes': Yes, the plaintiff failed to make payments under the insurance plan I purchased
+    'no': No, the plaintiff did not fail to make payments under the insurance plan I purchased
+    unknown: I’m not sure about this answer
+  common_counts_uncredited:
+    'yes': Yes, payments I made were not credited
+    'no': No, payments I made were credited
+    unknown: I’m not sure about this answer
+  rescission_request_close:
+    'yes': Yes, I requested to close my account before I stopped making payments
+    'no': No, I did not request to close my account before I stopped making payments
+    unknown: I’m not sure about this answer
+  rescission_refuse_close:
+    'yes': Yes, [ORIGINAL.CREDITOR] refused my request to close the account
+    'no': No, [ORIGINAL.CREDITOR] did not refuse my request to close the account
+    unknown: I’m not sure about this answer
+  rescission_no_request:
+    'yes': Yes, skip a Rescission defense
+    'no': No, do not skip a Rescission defense
+    unknown: I’m not sure about this answer
+  consideration_used_card:
+    'yes': Yes, I used the card
+    'no': No, I never used the card
+    unknown: I’m not sure about this answer
+  consideration_other_user:
+    'yes': Yes, I opened the account explicitly for another person to use
+    'no': No, I did not open the account explicitly for another person to use
+    unknown: I’m not sure about this answer
+  accord_compliance:
+    'yes': Yes, I’m following an existing agreement with [PLAINTIFF] to settle this debt
+    'no': No, I’m not following an existing agreement with [PLAINTIFF] to settle this debt
+    unknown: I’m not sure about this answer
+  excuse_unconsented_change:
+    'yes': Yes, [PLAINTIFF] changed the contract terms without my permission
+    'no': No, [PLAINTIFF] did not change the contract terms without my permission
+    unknown: I’m not sure about this answer
+  excuse_uncredited:
+    'yes': Yes, payments I made were not credited
+    'no': No, payments I made were credited
+    unknown: I’m not sure about this answer
+  excuse_modified:
+    'yes': Yes, [PLAINTIFF] agreed to change the contract but is not honoring the new agreement
+    'no': No, [PLAINTIFF] did not agree to change the contract and then fail to honor the new agreement
+    unknown: I’m not sure about this answer
+  excuse_insurance:
+    'yes': Yes, [PLAINTIFF] failed to make payments under credit insurance I purchased for the account
+    'no': No, [PLAINTIFF] did not fail to make payments under credit insurance I purchased for the account
+    unknown: I’m not sure about this answer
+  excuse_unreasonable:
+    'yes': Yes, the plaintiff acted unreasonably about my financial situation
+    'no': No, the plaintiff did not act unreasonably about my financial situation
+    unknown: I’m not sure about this answer
+  capacity_minor:
+    'yes': Yes, I was under 18 when I opened the account
+    'no': No, I was at least 18 when I opened the account
+    unknown: I’m not sure about this answer
+  capacity_incapacitated:
+    'yes': Yes, a mental condition prevented me from understanding the agreement or its consequences when I
+      entered the contract
+    'no': No, a mental condition did not prevent me from understanding the agreement or its consequences when
+      I entered the contract
+    unknown: I’m not sure about this answer
+  capacity_disclosure:
+    'yes': Yes, I’m willing to share my mental condition with the court, knowing it may become public
+    'no': No, I’m not willing to share my mental condition with the court, knowing it may become public
+    unknown: I’m not sure about this answer
+  waiver_payment_without_penalty:
+    'yes': Yes, I skipped or delayed a payment to [ORIGINAL.CREDITOR] without penalties
+    'no': No, I did not skip or delay a payment to [ORIGINAL.CREDITOR] without penalties
+    unknown: I’m not sure about this answer
+  oral_modification_agreement:
+    'yes': Yes, [PLAINTIFF] and I agreed by speaking to change the original contract
+    'no': No, [PLAINTIFF] and I did not agree by speaking to change the original contract
+    unknown: I’m not sure about this answer
+  tender_payment_refused:
+    'yes': Yes, I tried to make a payment that [PLAINTIFF] refused to accept
+    'no': No, I did not try to make a payment that [PLAINTIFF] refused to accept
+    unknown: I’m not sure about this answer
+  language_negotiation:
+    'yes': Yes, I applied for the credit card in [LANGUAGE]
+    'no': No, I did not apply for the credit card in [LANGUAGE]
+    unknown: I’m not sure about this answer
+  language_contract:
+    'yes': Yes, the original creditor gave me the agreement in [LANGUAGE] before I signed
+    'no': No, the original creditor did not give me the agreement in [LANGUAGE] before I signed
+    unknown: I’m not sure about this answer
+source_sha256: e0ec3580b106e6c08ed6fb983b0e8a5fb00414c772edb3b56f7c25892d0584cb
+response_label_variants:
+  fraud_hidden_facts:
+  - fact_key: field:PLAINTIFF
+    equals: buyer
+    labels:
+      'yes': Yes, [PLAINTIFF] or [ORIGINAL.CREDITOR] gave false information or left out important account information
+      'no': No, neither company gave false information or left out important account information
+      unknown: I’m not sure about this answer
+  mitigation_settlement:
+  - fact_key: field:CONSOLIDATION
+    equals: 'yes'
+    labels:
+      'yes': Yes, [PLAINTIFF] sued after declining an offer from me or the debt consolidation company
+      'no': No, [PLAINTIFF] did not sue after declining an offer from me or the debt consolidation company
+      unknown: I’m not sure about this answer
+  mitigation_contact:
+  - fact_key: field:CONSOLIDATION
+    equals: 'yes'
+    labels:
+      'yes': Yes, [PLAINTIFF] tried to call or email me or the debt consolidation company to negotiate before
+        suing
+      'no': No, [PLAINTIFF] did not try to call or email me or the debt consolidation company to negotiate
+        before suing
+      unknown: I’m not sure about this answer

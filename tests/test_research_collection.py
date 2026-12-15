@@ -39,7 +39,10 @@ def context(sid):
                 ended_at='2026-11-03T10:00:02-08:00')
 
 
-def test_source_version_transition_preserves_historical_sessions(tmp_path, monkeypatch):
+@pytest.mark.parametrize('filename', ['base_tree.yaml', 'tree_definition.py',
+    '2026.12.14 Affirmative-Defense-Scripts.docx', '2026.12.14 Interface-Behavior.docx',
+    '2026.12.13 Preliminary-Question-Fields.docx'])
+def test_source_version_transition_preserves_historical_sessions(tmp_path, monkeypatch, filename):
     original = ResearchCollection(tmp_path)
     old_id = uuid4()
     original.start(old_id)
@@ -48,7 +51,7 @@ def test_source_version_transition_preserves_historical_sessions(tmp_path, monke
 
     def changed_source(path):
         content = read_bytes(path)
-        return content + b'\n# source revision\n' if path.name == 'base_tree.yaml' else content
+        return content + b'\n# source revision\n' if path.name == filename else content
 
     monkeypatch.setattr(Path, 'read_bytes', changed_source)
     updated = ResearchCollection(tmp_path)
@@ -96,7 +99,7 @@ def test_headers_completion_exit_and_restart_persistence(collector):
     session = rows(directory, 'sessions.csv')[0]
     assert session['SESSION.COMPLETED'] == 'Yes'
     assert session['SESSION.END.TIME'] == ''
-    assert session['SESSION.TREE.VERSION'].startswith('guided-21-defenses-2026-11-14-1-5-v3-shared-identity-wrong-party-v4-')
+    assert session['SESSION.TREE.VERSION'].startswith('guided-21-defenses-2026-12-14-')
     assert client.post('/api/collection/end', json={'session_id': sid}).status_code == 200
     assert datetime.fromisoformat(rows(directory, 'sessions.csv')[0]['SESSION.END.TIME']).tzinfo
     module['create_app'](collection_dir=directory)
@@ -109,7 +112,7 @@ def test_headers_completion_exit_and_restart_persistence(collector):
         assert defense[f'DEFENSE.{name}.TREE.PROJECTION'] in {'Yes', 'No'}
     assert defense['DEFENSE.identity_theft.CHECKED'] == 'No'
     for name, checked, projection in [('statute_of_limitations', 'Yes', 'Yes'),
-        ('ambiguity', 'Yes', 'Yes'), ('laches', 'No', 'No')]:
+        ('ambiguity', 'Yes', 'Yes'), ('laches', 'No', 'Yes')]:
         assert defense[f'DEFENSE.{name}.CHECKED'] == checked
         assert defense[f'DEFENSE.{name}.TREE.PROJECTION'] == projection
         assert defense[f'DEFENSE.{name}.CHANGED'] == '0'
@@ -143,8 +146,8 @@ def test_edits_invalidation_revisions_and_fresh_checkbox_answer(collector):
     result = run_history(client, sid, history)
     result = edit(client, sid, result, 'laches', 'no')
     defense = rows(directory, 'defenses.csv')[0]
-    assert defense['DEFENSE.laches.CHECKED'] == 'No'
-    assert defense['DEFENSE.laches.TREE.PROJECTION'] == 'No'
+    assert defense['DEFENSE.laches.CHECKED'] == ''
+    assert defense['DEFENSE.laches.TREE.PROJECTION'] == 'Yes'
     assert defense['DEFENSE.laches.CHANGED'] == '1'
     assert defense['DEFENSE.statute_of_limitations.CHANGED'] == '0'
     invalidations = [r for r in rows(directory, 'responses.csv') if r['RESPONSE.ITEM.ID'] == 'laches_decision']
@@ -152,8 +155,9 @@ def test_edits_invalidation_revisions_and_fresh_checkbox_answer(collector):
     assert invalidations[-1]['RESPONSE.CHECK.TIME'] == 'NA'
     assert invalidations[-1]['RESPONSE.ITEM.VALUE'] == ''
     assert rows(directory, 'sessions.csv')[0]['SESSION.COMPLETED'] == 'No'
-    assert result['page']['node_id'] == 'laches_finish'
-    result = step(client, sid, result, 'continue')
+    assert result['page']['node_id'] == 'laches_statements'
+    assert result['page']['navigation']['frontier_node_id'] == 'laches_finish'
+    result = step(client, sid, result, 'no')
     result = edit(client, sid, result, 'laches', 'yes')
     from advocate_bot_qualtrics.practice_areas.consumer_debt.workflow import GuidedAnswer
     advance(client, sid, [GuidedAnswer(**a) for a in result['history']], result['revision'], 'no')
@@ -206,7 +210,8 @@ def test_new_required_question_does_not_invalidate_pending_later_defenses(collec
     result = run_history(client, sid, both_defenses_history())
     before = len(rows(directory, 'responses.csv'))
     result = edit(client, sid, result, 'guided_oral', 'yes')
-    assert result['page']['node_id'] == 'sol_checkbox_second'
+    assert result['page']['node_id'] == 'guided_preliminary_summary'
+    assert result['page']['navigation']['frontier_node_id'] == 'sol_checkbox_second'
     new_events = rows(directory, 'responses.csv')[before:]
     assert not any(r['RESPONSE.ITEM.ID'] in {'ambiguity_decision', 'laches', 'laches_statements',
                                            'laches_lost_info', 'identity_recognize'}
@@ -352,7 +357,7 @@ def test_recent_payment_offers_explicit_choice_before_recording_no(collector):
         assert events[0]['RESPONSE.REVISION.NUMBER'] == '0'
 
 
-@pytest.mark.parametrize('fact,choice', [('yes', 'yes'), ('yes', 'no'), ('no', None)])
+@pytest.mark.parametrize('fact,choice', [('yes', 'yes'), ('yes', 'no'), ('no', 'yes'), ('no', 'no')])
 def test_laches_waits_for_offer_result_and_checkbox_choice(collector, fact, choice):
     client, directory, sid, _ = collector
     result = run_history(client, sid, laches_history())
@@ -363,7 +368,7 @@ def test_laches_waits_for_offer_result_and_checkbox_choice(collector, fact, choi
         assert not defense_events(directory, 'laches', 'TREE.PROJECTION')
         assert not defense_events(directory, 'laches', 'CHECKED')
     result = step(client, sid, result, 'no')
-    projected = 'Yes' if fact == 'yes' else 'No'
+    projected = 'Yes'
     assert [r['RESPONSE.ITEM.VALUE'] for r in
             defense_events(directory, 'laches', 'TREE.PROJECTION')] == [projected]
     if choice:
@@ -388,7 +393,8 @@ def test_reopening_screening_invalidates_results_instead_of_recording_false_no(c
     # A previously agreed exact date can remain reusable; changing it across the
     # timing threshold requires a new payment-date confirmation.
     result = edit(client, sid, result, 'guided_payment_date', '2026-09-01')
-    assert result['page']['node_id'] == 'sol_payment_estimate_agree'
+    assert result['page']['node_id'] == 'guided_open_date'
+    assert result['page']['navigation']['frontier_node_id'] == 'sol_payment_estimate_agree'
     for field in ('CHECKED', 'TREE.PROJECTION'):
         events = defense_events(directory, 'statute_of_limitations', field)
         assert events[-1]['RESPONSE.EVENT.TYPE'] == 'Program invalidation'

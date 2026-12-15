@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from advocate_bot_qualtrics.practice_areas.consumer_debt.affirmative_defenses import sync_checkbox_parents
 from advocate_bot_qualtrics.practice_areas.consumer_debt.session import InteractiveSessionState,apply_interactive_branch
 from advocate_bot_qualtrics.practice_areas.consumer_debt.workflow import (
-    CONTENT,TREE,DEFENSES,SUMMARY,GuidedEditRequest,edit_review,
+    CONTENT,TREE,SCREEN_LAYOUT,DEFENSES,SUMMARY,GuidedEditRequest,edit_review,
 )
 from advocate_bot_qualtrics.practice_areas.consumer_debt.script_formatting import SOURCE_FORMATTING
 from test_november14_revisions import start,reach,step
@@ -21,18 +21,15 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def test_current_sources_preserve_later_defenses_and_use_v2_for_first_three():
-    module=runpy.run_path(str(ROOT/'scripts/extract_script_formatting.py'))
-    old=module['extract_formatting'](ROOT/CONTENT['source'])
-    revised=module['extract_formatting'](ROOT/CONTENT['revision_source'])
-    assert CONTENT['revision_source'].endswith('-v3.docx')
-    assert module['extract_prototype_formatting']()==SOURCE_FORMATTING
-    def tail(paragraphs):
-        i=max(i for i,p in enumerate(paragraphs) if p['text']=='8 Laches')
-        return paragraphs[i:]
-    assert tail(SOURCE_FORMATTING['paragraphs'])==tail(old['paragraphs'])
-    assert SOURCE_FORMATTING['revision_source_sha256']==revised['source_sha256']
-    assert SOURCE_FORMATTING['screen_headers']['v3:15']==revised['screen_headers']['15']
-    assert SOURCE_FORMATTING['screen_headers']['37']==old['screen_headers']['37']
+    module = runpy.run_path(str(ROOT / 'scripts/extract_script_formatting.py'))
+    assert CONTENT['source'].endswith('2026.12.14 Affirmative-Defense-Scripts.docx')
+    assert module['extract_prototype_formatting']() == SOURCE_FORMATTING
+    for key in ('sol_source', 'revision_source', 'identity_source', 'wrong_party_source'):
+        assert CONTENT[key] == SOURCE_FORMATTING[key] == CONTENT['source']
+    assert CONTENT['shared_source'] == SOURCE_FORMATTING['shared_source']
+    assert CONTENT['shared_source'].endswith('2026.12.14 Interface-Behavior.docx')
+    assert SOURCE_FORMATTING['screen_headers'][SCREEN_LAYOUT['headers']['identity_theft_decision']['footnote']] == 'Do you want to raise an Identity Theft defense?'
+    assert SOURCE_FORMATTING['screen_headers'][SCREEN_LAYOUT['headers']['wrong_party_identity_choice']['footnote']] == 'Do you want to raise a Wrong Party defense?'
 
 
 @pytest.mark.parametrize('creditor',['original','buyer'])

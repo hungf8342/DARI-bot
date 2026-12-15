@@ -43,7 +43,7 @@ def test_ambiguity_keeps_two_real_bullets_and_following_paragraphs():
     assert blocks[0]['text'].endswith('confused about:')
     assert [i['text'] for i in blocks[1]['items']]==['the complaint; or','the amount of money you are being sued for']
     assert blocks[2]['text'].startswith('Ambiguity may also apply')
-    assert blocks[3]['text']=='Many people check off Ambiguity, since it is a broad defense.'
+    assert blocks[3]['text']=='Many people raise Ambiguity, since it is a broad defense.'
     assert blocks[4]['text']=='Do you want to check off Ambiguity?'
     assert any(b['type']=='list' for b in current.page()['help_blocks'])
 
@@ -59,15 +59,14 @@ def test_sol_preserves_its_deliberate_two_paragraph_general_explanation():
 def test_capacity_preserves_two_separate_lists():
     current=jump_to_section(ClickthroughReview(),'capacity')
     blocks=current.page()['body_blocks']
-    assert [b['type'] for b in blocks[:4]]==['paragraph','list','paragraph','list']
-    assert len(blocks)==4
+    assert [b['type'] for b in blocks]==['paragraph','list','paragraph']
+    assert len(blocks)==3
     opening=submit(current,'continue').page()['body_blocks']
     assert [b['type'] for b in opening]==['paragraph','paragraph']
     assert opening[0]['text'].startswith('According to the complaint')
     assert opening[1]['text'].startswith('If that date is incorrect')
     assert len(blocks[1]['items'])==2
-    assert len(blocks[3]['items'])==1
-    assert blocks[2]['text']=='Before sharing information about a mental condition:'
+    assert blocks[2]['text']=='Before sharing information about a mental condition, note that other people may be able to see it in court records.'
 
 
 def test_laches_and_tender_screens_preserve_source_lists():
@@ -93,19 +92,18 @@ def test_reviewer_outline_bullets_do_not_turn_whole_quoted_replies_into_lists():
         {'type':'paragraph','text':CONTENT['confirmation']['selected']}]
 
 
-def test_source_lists_in_a_question_are_not_flattened_into_the_heading():
-    current=submit(reach('failure_to_mitigate'),'no','continue','unknown')
+def test_unknown_negotiation_contact_uses_the_new_approved_choice_screen():
+    current=submit(reach('failure_to_mitigate'),'no','no','unknown')
     page=current.page()
-    assert page['title']=='Ready to return to the pending question?'
-    assert page['body_blocks'][-1]['type']=='list'
-    assert len(page['body_blocks'][-1]['items'])==3
+    assert current.current=='mitigation_second_checkbox'
+    assert page['title'].startswith('Do you want to argue that')
+    assert 'To your knowledge' in ' '.join(page['body'])
+    assert current.session.defense_answers['mitigation_contact']=='unknown'
 
 
-def test_identity_related_fraud_response_uses_november_7_wording_and_paragraphs():
-    text=CONTENT['nodes']['fraud_identity_yes']['question']
-    assert 'without your permission' in text
-    assert 'You said earlier' in text
-    formatter=ScriptFormatter(ClickthroughReview().session)
-    blocks=formatter.blocks([text])
-    assert len(blocks)==2
+def test_identity_related_fraud_confirmation_explains_the_link():
+    text = CONTENT['nodes']['fraud_identity_yes']['question']
+    formatter = ScriptFormatter(ClickthroughReview().session)
+    blocks = formatter.blocks([text])
+    assert len(blocks) == 2
     assert all(formatter.match(block['text']) is not None for block in blocks)

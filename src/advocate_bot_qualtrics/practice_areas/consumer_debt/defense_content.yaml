@@ -1,6 +1,6 @@
-# Nov 14 defenses 8–21; Nov 15 v3 defenses 1–5; v4 shared steps, Identity Theft and Wrong Party.
-source: docs/source-material/2026-11.14/2026.11.14 Affirmative-Defense-Scripts.docx
-sol_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v3.docx
+# December 14 approved scripts and interface behavior.
+source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
+sol_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
 shared_clarification: Ask a clarifying question with the “Ask a Question” button or speak with clinic
   staff before choosing an answer. Then click the “Next” button to choose your answer.
 overview:
@@ -46,7 +46,7 @@ nodes:
 
 
       You said your last payment was on or before [COMPLAINT.DATE - 1 year]—a year or more before [PLAINTIFF]
-      filed their complaint.
+      filed their complaint — or that you’re not sure when your last payment was.
 
 
       People in this situation often raise this defense.'
@@ -140,7 +140,7 @@ nodes:
       entire account history or contract.
 
 
-      Many people check off Ambiguity, since it is a broad defense.'
+      Many people raise Ambiguity, since it is a broad defense.'
   mistake_intro:
     explanation: 'Mistake may apply if there was any error made while the account was open or after it
       was closed. This includes:
@@ -158,7 +158,7 @@ nodes:
       anything that makes you confused about the amount you are being sued for
 
 
-      Many litigants check off Mistake, since it is a broad defense.'
+      Many people raise a Mistake defense, since it is a broad defense.'
   laches_intro:
     explanation: 'Laches may apply if:
 
@@ -175,14 +175,56 @@ nodes:
     question: Are you reliant only on [PLAINTIFF]’s provided statements (as opposed to having your own
       copies of your account statements)?
   laches_decision:
-    question: "Laches may apply since waiting to sue made it more difficult for you to find information\
-      \ about your account. You said at least one of the following applies:\nYou’re locked out of your\
-      \ online portal\nYou’re reliant only on [PLAINTIFF]’s provided account statements\nYou’re having\
-      \ difficulty finding information you used to have about your account\n Many litigants check off\
-      \ laches, since it is a broad defense.\n\nDo you want to check off Laches?"
+    question: 'Laches may apply since waiting to sue made it more difficult for you to find information
+      about your account. You said at least one of the following applies:
+
+
+      You’re locked out of your online portal
+
+
+      You’re reliant only on [PLAINTIFF]’s provided account statements
+
+
+      You’re having difficulty finding information you used to have about your account
+
+
+      Many litigants in this situation raise this defense. Laches is a broad defense.
+
+
+      Do you want to check off Laches?'
   laches_finish:
-    question: "You did not report difficulty accessing your account records.\n Laches does not apply if\
-      \ you did not experience difficulty in finding account information."
+    question: 'Laches does not apply if you did not experience difficulty in finding account information.
+
+
+      You did not report difficulty accessing your account records.
+
+
+      Many litigants in this situation skip this defense.
+
+
+      Do you want to check off Laches?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: laches_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: laches_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: laches_finish_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: laches
+      checkbox_id: main
+      label: Laches
+    checkboxes: []
+    discussion_mode: decision
   fraud_intro:
     explanation: 'Fraud, misrepresentation, and concealment involve being misled about important facts
       related to the terms of the contract.
@@ -191,6 +233,28 @@ nodes:
       You may have then agreed to the account or made payments based on that false information.
 
       Another example is if someone else opened the account by stealing your identity.'
+  fraud_identity:
+    condition_key: selection:identity_theft
+    routes:
+      'no': fraud_creditor_type
+      unknown: fraud_creditor_type
+  fraud_creditor_type:
+    routes:
+      buyer: fraud_hidden_facts
+      original: fraud_hidden_facts
+  fraud_hidden_facts:
+    question_variants:
+    - fact_key: field:PLAINTIFF
+      equals: buyer
+      text: Did [PLAINTIFF] or [ORIGINAL.CREDITOR] give you false information or leave out important information about this account, such as fees?
+    routes:
+      'yes': fraud_reported
+      'no': fraud_not_reported
+  fraud_decision:
+    question: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+  fraud_decision_unresolved_help:
+    routes:
+      retry: fraud_decision_retry
   fraud_uncertain:
     question: You said that you’re not sure whether [PLAINTIFF] misled you about your account.
   failure_to_mitigate_intro:
@@ -199,12 +263,11 @@ nodes:
       before suing.
     fact_restatements: []
   mitigation_contact:
-    question: Did the plaintiff try to call or email you to negotiate before suing?
+    question: Before suing, did [PLAINTIFF] try to call or email you to negotiate?
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: Did the plaintiff try to call or email you or the debt consolidation company to negotiate
-        before suing?
+      text: Before suing, did [PLAINTIFF] call or email you or your debt consolidation company to negotiate?
     routes:
       'yes': mitigation_contact_pending
       'no': mitigation_contact_pending
@@ -213,12 +276,13 @@ nodes:
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: Did the plaintiff sue after declining a settlement offer made by you or the debt consolidation
+      text: Did [PLAINTIFF] sue after rejecting a settlement offer from you or the debt consolidation
         company?
     routes:
       'yes': mitigation_settlement_pending
       'no': mitigation_settlement_pending
       unknown: mitigation_settlement_pending
+    question: Did [PLAINTIFF] sue after rejecting a settlement offer from you?
   mitigation_contact_uncertain:
     question: 'You said that you’re not sure whether [PLAINTIFF] tried to call or email you to negotiate
       before suing. Is this because:
@@ -240,13 +304,20 @@ nodes:
 
         or another reason?'
   mitigation_settlement_uncertain:
-    question: You said that you’re not sure whether [PLAINTIFF] negotiated with you after declining a
-      settlement offer that you made. Why is that?
+    question: 'You said that you’re not sure whether [PLAINTIFF] sued you after rejecting a settlement
+      offer from you.
+
+
+      Looking at your past correspondence with [PLAINTIFF] may help you remember.'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: You said that you’re not sure whether [PLAINTIFF] negotiated with you or the debt consolidation
-        company after declining a settlement offer. Why is that?
+      text: 'You said that you’re not sure whether [PLAINTIFF] rejected a settlement offer from you or
+        the debt consolidation company before suing.
+
+
+        Looking at your past correspondence with [PLAINTIFF] and your debt consolidation company may help
+        you remember.'
   failure_to_mitigate_decision:
     question: "You said that [PLAINTIFF] did not attempt to arrange payments or negotiate before suing.\
       \ \nCheck off the overall “Failure to Mitigate” defense.\n\nDo you want to check off Failure to\
@@ -255,52 +326,160 @@ nodes:
     question: "You said that [PLAINTIFF] attempted to arrange payments or negotiate before suing. \nThe\
       \ “Failure to Mitigate” defense does not apply."
   mitigation_first_checkbox:
-    question: "You said that [PLAINTIFF] sued after declining a settlement offer you made. The defense\
-      \ in the first indented checkbox may apply.  \nMany people in similar situations check this box\
-      \ to keep the option of using this defense later.\n\nDo you want to check off the first indented\
-      \ Failure to Mitigate checkbox?"
+    question: 'This argument may apply if the plaintiff sued after rejecting a settlement offer from you.
+
+
+      You said that [PLAINTIFF] sued after rejecting a settlement offer from you.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the first indented Failure to Mitigate checkbox?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said that [PLAINTIFF] sued after declining a settlement offer made by you or the debt\
-        \ consolidation company. The defense in the first indented checkbox may apply. \nMany people in\
-        \ similar situations check this box to keep the option of using this defense later.\n\nDo you\
-        \ want to check off the first indented Failure to Mitigate checkbox?"
+      text: 'This argument may apply if the plaintiff sued after rejecting a settlement offer from you
+        or your debt consolidation company.
+
+
+        You said that [PLAINTIFF] sued after rejecting a settlement offer from you or your debt consolidation
+        company.
+
+
+        Many people in this situation raise this argument.
+
+
+        Do you want to check off the first indented Failure to Mitigate checkbox?'
     routes:
       'yes': mitigation_contact
       'no': mitigation_contact
   mitigation_first_no:
-    question: "You said that you didn’t make a settlement offer to [PLAINTIFF], or that [PLAINTIFF] did\
-      \ not sue after declining a settlement offer you made. \nThe defense in the first indented checkbox\
-      \ does not apply."
+    question: 'This argument does not apply if the plaintiff did not reject a settlement offer from you
+      before suing you.
+
+
+      You said that [PLAINTIFF] did not reject a settlement offer from you before suing you.
+
+
+      Many people in this situation skip this argument.
+
+
+      Do you want to check off the first indented Failure to Mitigate checkbox?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said that neither you nor the debt consolidation company made a settlement offer to [PLAINTIFF],\
-        \ or that [PLAINTIFF] did not sue after declining such an offer. \nThe defense in the first indented\
-        \ checkbox does not apply."
-    next: mitigation_contact
+      text: 'This argument only applies if the plaintiff rejected a settlement offer from you or your
+        debt consolidation company before suing you.
+
+
+        You said that [PLAINTIFF] did not reject a settlement offer from you or your debt collection company
+        before suing you.
+
+
+        Many people in this situation skip this argument.
+
+
+        Do you want to check off the first indented Failure to Mitigate checkbox?'
+    next: null
+    kind: choice
+    action: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: mitigation_contact
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: mitigation_contact
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: mitigation_first_no_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: failure_to_mitigate
+      checkbox_id: first
+      label: the first indented Failure to Mitigate checkbox
+    checkboxes: []
+    discussion_mode: decision
   mitigation_second_checkbox:
-    question: "You said that you’re not aware that [PLAINTIFF] tried to set up a payment plan or agreement\
-      \ with you before suing. The defense in the second indented checkbox may apply. \nMany litigants\
-      \ in similar situations check this box to keep the option of using this defense later.\n\nDo you\
-      \ want to check off the second indented Failure to Mitigate checkbox?"
+    question: 'This argument may apply if, to your knowledge, the plaintiff did not contact you to set
+      up a payment plan or agreement before suing.
+
+
+      To your knowledge, [PLAINTIFF] did not contact you to set up a payment plan or agreement before
+      suing.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the second indented Failure to Mitigate checkbox?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said that you’re not aware that [PLAINTIFF] tried to set up a payment plan or agreement\
-        \ with you or the debt consolidation company before suing. The defense in the second indented\
-        \ checkbox may apply. \nMany litigants in similar situations check this box to keep the option\
-        \ of using this defense later.\n\nDo you want to check off the second indented Failure to Mitigate\
-        \ checkbox?"
+      text: 'This argument may apply if, to your knowledge, the plaintiff did not contact you or your
+        debt consolidation company to set up a payment plan or agreement before suing.
+
+
+        To your knowledge, [PLAINTIFF] did not contact you or your debt consolidation company to set up
+        a payment plan or agreement before suing.
+
+
+        Many litigants in this situation raise this argument.
+
+
+        Do you want to check off the second indented Failure to Mitigate checkbox?'
   mitigation_second_no:
-    question: "You said that [PLAINTIFF] tried to set up a payment plan or agreement with you before suing.\
-      \ \nThe defense in the second indented checkbox does not apply."
+    question: 'This argument does not apply if the plaintiff tried to set up a payment plan or agreement
+      with you before suing.
+
+
+      You said that [PLAINTIFF] tried to set up a payment plan or agreement with you before suing.
+
+
+      Many people in this situation skip this argument.
+
+
+      Do you want to check off the second indented Failure to Mitigate checkbox?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said that [PLAINTIFF] tried to set up a payment plan or agreement with you or the debt\
-        \ consolidation company before suing. \nThe defense in the second indented checkbox does not apply."
+      text: 'This argument does not apply if the plaintiff tried to set up a payment plan or agreement
+        with you or your debt consolidation company before suing.
+
+
+        You said that [PLAINTIFF] tried to set up a payment plan or agreement with you or your debt consolidation
+        company before suing.
+
+
+        Many litigants in this situation skip this argument.
+
+
+        Do you want to check off the second indented Failure to Mitigate checkbox?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: failure_to_mitigate_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: failure_to_mitigate_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: mitigation_second_no_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: failure_to_mitigate
+      checkbox_id: second
+      label: the second indented Failure to Mitigate checkbox
+    checkboxes: []
+    discussion_mode: decision
   common_counts_intro:
     explanation: 'Common counts are claims that you owe money, even if you don’t have a formal agreement
       to pay [PLAINTIFF]. [PLAINTIFF] still has to prove that you owe the amount claimed. This section
@@ -321,36 +500,148 @@ nodes:
     question: "You said that there are issues with the amount or account being claimed and sued over.\
       \ \nCheck off the overall “Common Counts” defense.\n\nDo you want to check off Common Counts Only?"
   common_counts_first_checkbox:
-    question: "In some cases, plaintiffs miscalculate part of consumer debt in ways that are not obvious\
-      \ from the complaint. \nMany people in this situation check off the first indented checkbox in case\
-      \ this scenario applies.\n\nDo you want to check off the first indented Common Counts checkbox?"
+    question: 'This argument may apply if the plaintiff did not give you credit for payments that you
+      made.
+
+
+      For example, plaintiffs sometimes miscalculate part of the debt in ways that are not obvious from
+      the complaint.
+
+
+      Many people in this situation raise this argument in case this scenario applies.
+
+
+      Do you want to check off the first indented Common Counts checkbox?'
     routes:
       'yes': common_counts_renege
       'no': common_counts_renege
   common_counts_second_checkbox:
-    question: "You said that [PLAINTIFF] has agreed to accept a lower payment, but is now asking for more\
-      \ than agreed on. \nMany people in this situation check off the second indented checkbox.\n\nDo\
-      \ you want to check off the second indented Common Counts checkbox?"
+    question: 'This argument may apply if the plaintiff agreed to accept a lower payment, but is now asking
+      for more than agreed on.
+
+
+      You said that [PLAINTIFF] has agreed to accept a lower payment, but is now asking for more than
+      agreed on.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the second indented Common Counts checkbox?'
     routes:
       'yes': common_counts_insurance
       'no': common_counts_insurance
+    question_variants:
+    - fact_key: answer:common_counts_renege
+      equals: 'no'
+      text: 'This argument only applies if the plaintiff agreed to accept a lower payment, but is now
+        asking for more than agreed on.
+
+
+        You said that [PLAINTIFF] has not agreed to accept a lower payment, or is not asking for more
+        than agreed on.
+
+
+        Many people in this situation skip this argument.
+
+
+        Do you want to check off the second indented Common Counts checkbox?'
   common_counts_third_checkbox:
-    question: "You said that [PLAINTIFF] has failed to make payments under an insurance plan you purchased.\
-      \ \nMany people in this situation check off the third indented checkbox.\n\nDo you want to check\
-      \ off the third indented Common Counts checkbox?"
+    question: 'This argument may apply if the plaintiff has failed to make payments under an insurance
+      plan you purchased.
+
+
+      You said that [PLAINTIFF] has failed to make payments under an insurance plan you purchased.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the third indented Common Counts checkbox?'
+    question_variants:
+    - fact_key: answer:common_counts_insurance
+      equals: 'no'
+      text: 'This argument only applies if the plaintiff has failed to make payments under an insurance
+        plan you purchased.
+
+
+        You said that either you did not purchase an insurance plan or [PLAINTIFF] made payments as agreed.
+
+
+        Many people in this situation skip this argument.
+
+
+        Do you want to check off the third indented Common Counts checkbox?'
   common_counts_fourth_checkbox:
-    question: "Earlier, you said that someone may have stolen your identity to create this debt. \nMany\
-      \ people in this situation check off the fourth indented checkbox.\n\nDo you want to check off the\
-      \ fourth indented Common Counts checkbox?"
+    question: 'This argument may apply if someone stole your identity to create this debt.
+
+
+      Earlier, you said that someone may have stolen your identity to create this debt.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the fourth indented Common Counts checkbox?'
+    question_variants:
+    - fact_key: selection:identity_theft
+      equals: 'no'
+      text: 'This argument only applies if someone stole your identity to create this debt.
+
+
+        Earlier, you chose not to check off the Identity Theft defense, which asked if someone stole your
+        identity to create this debt.
+
+
+        Many people in this situation skip this argument.
+
+
+        Do you want to check off the fourth indented Common Counts checkbox?'
   common_counts_fifth_checkbox:
-    question: "Earlier, you said [PLAINTIFF] or someone else gave you false information or hid important\
-      \ facts about this account. \nMany people in this situation check off the fifth indented checkbox.\n\
-      \nDo you want to check off the fifth indented Common Counts checkbox?"
+    question: 'This argument may apply if the plaintiff or someone else gave you false information or
+      hid important facts about this account.
+
+
+      Earlier, you chose to raise the Fraud, Misrepresentation, and Concealment defense.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the fifth indented Common Counts checkbox?'
+    question_variants:
+    - fact_key: rule:fraud
+      equals: 'yes'
+      text: |-
+        This argument may apply if the plaintiff or someone else gave you false information or hid important facts about this account.
+
+        Earlier, you reported receiving false or incomplete information about this account.
+
+        Many people in this situation raise this argument.
+
+        Do you want to check off the fifth indented Common Counts checkbox?
+    - fact_key: selection:fraud
+      equals: 'no'
+      text: 'This argument only applies if the plaintiff or someone else gave you false information or
+        hid important facts about this account.
+
+
+        Earlier, you did not select the Fraud, Misrepresentation, and Concealment defense.
+
+
+        Many people in this situation skip this argument.
+
+
+        Do you want to check off the fifth indented Common Counts checkbox?'
   unconscionable_contract_intro:
-    explanation: "An unconscionable contract is one that was made unfairly and has terms that are extremely\
-      \ unfair to you. \nFor example, important terms may have been hidden or difficult to understand,\
-      \ while giving the creditor an unfair advantage. \nMany litigants check off this defense because\
-      \ it is a broad defense."
+    explanation: 'An unconscionable contract is one that has terms that are extremely unfair to you.
+
+
+      For example, important terms may have been hidden or difficult to understand, while giving the creditor
+      an unfair advantage.
+
+
+      Many litigants in this situation raise this defense. Unconscionable Contract is a broad defense.'
   rescission_intro:
     explanation: "Rescission applies when the original creditor refuses to close an account, even though\
       \ the account holder wants to. \nThe next question asks whether you unsuccessfully requested to\
@@ -372,50 +663,189 @@ nodes:
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: You said neither you nor the debt consolidation company requested to close the account before
-        you stopped making payments. This defense does not apply.
+      text: 'This defense applies only if you or your debt consolidation company requested to close the
+        account before you stopped making payments.
+
+
+        You said neither you nor the debt consolidation company requested to close the account before
+        you stopped making payments.
+
+
+        Many people in this situation skip this defense.
+
+
+        Do you want to skip a Rescission defense?'
+    kind: choice
+    action: null
+    next: null
+    question: 'This defense applies only if you requested to close the account before you stopped making
+      payments.
+
+
+      You said you did not request to close the account before you stopped making payments.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to skip a Rescission defense?'
+    branches:
+    - id: 'yes'
+      label: 'Yes'
+      target: rescission_confirm
+    - id: 'no'
+      label: 'No'
+      target: rescission_refuse_close
+    - id: unknown
+      label: I’m not sure
+      target: rescission_no_request_dec13_unresolved
+    checkbox: null
+    checkboxes: []
   rescission_granted:
-    question: "You said the original creditor granted your request to close the account before you stopped\
-      \ making payments. \nThis defense does not apply."
+    question: 'This defense does not apply if the original creditor granted your request to close the
+      account before you stopped making payments.
+
+
+      You said [ORIGINAL.CREDITOR] granted your request to close the account before you stopped making
+      payments.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Rescission?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said the original creditor granted the request by you or the debt consolidation company\
-        \ to close the account before you stopped making payments. \nThis defense does not apply."
+      text: 'This defense does not apply if the original creditor granted a request to close the account
+        before you stopped making payments.
+
+
+        You said [ORIGINAL.CREDITOR] granted a request to close the account before you stopped making
+        payments.
+
+
+        Many people in this situation skip this defense.
+
+
+        Do you want to check off Rescission?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: rescission_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: rescission_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: rescission_granted_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: rescission
+      checkbox_id: main
+      label: Rescission
+    checkboxes: []
+    discussion_mode: decision
   rescission_decision:
-    question: "You said the original creditor refused to grant your request to close the account before\
-      \ you stopped making payments. \nMany people in this situation check this box to keep the option\
-      \ of using this defense later.\n\nDo you want to check off Rescission?"
+    question: 'This defense may apply if the original creditor refused to grant your request to close
+      the account before you stopped making payments.
+
+
+      You said [ORIGINAL.CREDITOR] refused to grant your request to close the account before you stopped
+      making payments.
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Rescission?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said the original creditor refused to grant the request by you or the debt consolidation\
-        \ company to close the account before you stopped making payments. \nMany people in this situation\
-        \ check this box to keep the option of using this defense later.\n\nDo you want to check off Rescission?"
+      text: 'This defense may apply if the original creditor refused to grant a request to close the account
+        before you stopped making payments.
+
+
+        You said [ORIGINAL.CREDITOR] refused to grant a request to close the account before you stopped
+        making payments.
+
+
+        Many people in this situation raise this defense.
+
+
+        Do you want to check off Rescission?'
   lack_of_consideration_intro:
-    explanation: Consideration is when you receive something of value as part of a  contract. For a credit
+    explanation: 'Consideration is when you receive something of value as part of a contract. For a credit
       card account, the “bargain” between the company and the consumer is that the consumer can use the
       credit card to buy things  in exchange for paying the credit card company back on a regular basis.
-      . Lack of consideration means you didn’t get any benefit from the creditor card because you did
-      not actually use or receive the things purchased. The questions below ask about identity theft and
-      whether you or someone you opened the account for actually used the account.
+
+
+      Lack of consideration means you didn’t get any benefit from the creditor card because you did not
+      actually use or receive the things purchased. The questions below ask about identity theft and whether
+      you or someone you opened the account for actually used the account.'
   consideration_identity:
-    question: 'Earlier, you said that someone may have stolen your identity to create this debt.
+    question: 'This defense may apply if someone stole your identity to open this account or buy things
+      using your card.
 
 
-      Many people in this situation check off this affirmative defense, since only someone else used the
-      card.'
+      Earlier, you said that someone may have stolen your identity to create this debt.
+
+
+      Many people in this situation raise this defense.'
   consideration_intended:
-    question: "You said you opened the account specifically for another person to use, though you never\
-      \ used the card yourself. \nThis defense does not apply if you opened the card that benefitted another\
-      \ intended user."
+    question: 'This defense does not apply if you or an intended user actually used the card.
+
+
+      You said someone that you opened the account for actually used the card.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Lack of Consideration?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: lack_of_consideration_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: lack_of_consideration_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: consideration_intended_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: lack_of_consideration
+      checkbox_id: main
+      label: Lack of Consideration
+    checkboxes: []
+    discussion_mode: decision
   lack_of_consideration_decision:
     question_variants:
     - fact_key: rule:identity
-      equals: 'no'
-      text: "You said you didn’t use the card and that neither did any intended users you had in mind\
-        \ when you opened the account. \nThis defense may apply if neither you nor intended users actually\
-        \ used the card.\n\nDo you want to check off Lack of Consideration?"
+      equals: 'yes'
+      text: Do you want to check off Lack of Consideration?
+    question: 'This defense may apply if neither you nor intended users actually used the card.
+
+
+      You said you didn’t use the card and that neither did any intended users you had in mind when you
+      opened the account.
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Lack of Consideration?'
   accord_satisfaction_intro:
     explanation: "This defense involves an agreement to settle the debt:\nAccord: [PLAINTIFF] agreed to\
       \ accept a different payment or something else to settle the debt.\nSatisfaction: You did what was\
@@ -432,97 +862,245 @@ nodes:
       text: Are you or the debt consolidation company following an existing agreement with [PLAINTIFF]
         to settle this debt?
   accord_satisfaction_decision:
-    question: "You said that an agreement with [PLAINTIFF] exists to settle this debt and that you are\
-      \ following it. This defense may apply. \nMany people in this situation check this box to keep the\
-      \ option of using this defense later.\n\nDo you want to check off Accord and Satisfaction?"
+    question: 'This defense may apply if you have an agreement with the plaintiff to settle this debt
+      and you are following it.
+
+
+      You said that an agreement with [PLAINTIFF] exists to settle this debt and that you are following
+      it.
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Accord and Satisfaction?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said that an agreement with [PLAINTIFF] exists to settle this debt and that it is being\
-        \ followed by you or the debt consolidation company. This defense may apply. \nMany people in\
-        \ this situation check this box to keep the option of using this defense later.\n\nDo you want\
-        \ to check off Accord and Satisfaction?"
+      text: 'This defense may apply if you or your debt consolidation company are following an existing
+        agreement with the plaintiff to settle this debt.
+
+
+        You said that you or your debt consolidation company are following an existing agreement with
+        [PLAINTIFF] to settle this debt.
+
+
+        Many people in this situation raise this defense.
+
+
+        Do you want to check off Accord and Satisfaction?'
   accord_finish:
-    question: "You said that you are not following an existing agreement with [PLAINTIFF] to settle this\
-      \ debt. \nThis defense does not apply."
+    question: 'This defense only applies if you are following an existing agreement with the plaintiff
+      to settle this debt.
+
+
+      You said that you aren’t following an existing agreement with [PLAINTIFF] to settle this debt.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Accord and Satisfaction?'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: "You said that neither you nor the debt consolidation company is following an existing agreement\
-        \ with [PLAINTIFF] to settle this debt. \nThis defense does not apply."
+      text: 'This defense only applies if you or your debt consolidation company are following an existing
+        agreement with the plaintiff to settle this debt.
+
+
+        You said that you and your debt consolidation company aren’t following an existing agreement with
+        [PLAINTIFF] to settle this debt.
+
+
+        Many people in this situation skip this defense.
+
+
+        Do you want to check off Accord and Satisfaction?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: accord_satisfaction_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: accord_satisfaction_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: accord_finish_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: accord_satisfaction
+      checkbox_id: main
+      label: Accord and Satisfaction
+    checkboxes: []
+    discussion_mode: decision
   excuse_breach_intro:
-    explanation: 'This defense concerns whether [PLAINTIFF] failed to follow your credit agreement. For
-      example, [PLAINTIFF] may have failed to credit payments or follow an agreed change to the account.
+    explanation: 'This defense concerns whether [PLAINTIFF] failed to follow your credit agreement. It
+      applies only if [PLAINTIFF] is suing under breach of contract.
+
+
+      For example, [PLAINTIFF] may have failed to credit payments or follow an agreed change to the account.
+
+
       The questions below also ask about unauthorized changes, credit insurance benefits, and the handling
-      of financial hardship. This defense applies if [PLAINTIFF] is suing under breach of contract. '
+      of financial hardship.'
   excuse_finish_claim:
     question: "[PLAINTIFF] did not sue for breach of contract. \nThis defense only applies to a complaint\
       \ for breach of contract."
   excuse_unconsented_change:
     question: Did [PLAINTIFF] change the terms of the contract without your permission?
-    routes: &id003
+    routes:
       'yes': excuse_first_checkbox
       'no': excuse_second_checkbox
       unknown: excuse_unconsented_change_unresolved
   excuse_first_checkbox:
-    question: "You said that [PLAINTIFF] changed the contract terms without your permission. \nMany people\
-      \ in this situation check off the first indented checkbox.\n\nDo you want to check off the first\
-      \ indented Excuse or Breach of Contract checkbox?"
+    question: 'This argument may apply if the plaintiff changed the contract terms without your permission.
+
+
+      You said that [PLAINTIFF] changed the contract terms without your permission.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the first indented Excuse or Breach of Contract checkbox?'
     routes:
       'yes': excuse_second_checkbox
       'no': excuse_second_checkbox
   excuse_second_checkbox:
-    question: "In some cases, plaintiffs miscalculate part of consumer debt in ways that are not obvious\
-      \ from the complaint. \nMany people in this situation check off the second indented checkbox in\
-      \ case this scenario applies.\n\nDo you want to check off the second indented Excuse or Breach of\
-      \ Contract checkbox?"
+    question: 'This argument may apply if the plaintiff did not give you credit for payments that you
+      made.
+
+
+      For example, plaintiffs sometimes miscalculate part of the debt in ways that are not obvious from
+      the complaint.
+
+
+      Many people in this situation raise this argument in case this scenario applies.
+
+
+      Do you want to check off the second indented Excuse or Breach of Contract checkbox?'
     routes:
       'yes': excuse_modified
       'no': excuse_modified
   excuse_third_checkbox:
-    question: "You said that [PLAINTIFF] agreed to change the original contract but is not honoring the\
-      \ new agreement. \nMany people in this situation check off the third indented checkbox.\n\nDo you\
-      \ want to check off the third indented Excuse or Breach of Contract checkbox?"
+    question: 'This argument may apply if the plaintiff agreed to change the original contract, but is
+      not honoring the new agreement.
+
+
+      You said that [PLAINTIFF] has agreed to accept to change the original contract, but is not honoring
+      the new agreement.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the third indented Excuse or Breach of Contract checkbox?'
     routes:
       'yes': excuse_insurance
       'no': excuse_insurance
   excuse_fourth_checkbox:
-    question: "You said that [PLAINTIFF] failed to make payments under a credit insurance plan you purchased.\
-      \ \nMany people in this situation check off the fourth indented checkbox.\n\nDo you want to check\
-      \ off the fourth indented Excuse or Breach of Contract checkbox?"
+    question: 'This argument may apply if the plaintiff has failed to make payments under an insurance
+      plan you purchased.
+
+
+      You said that [PLAINTIFF] has failed to make payments under an insurance plan you purchased.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the fourth indented Excuse or Breach of Contract checkbox?'
     routes:
       'yes': excuse_fifth_checkbox
       'no': excuse_fifth_checkbox
   excuse_fifth_checkbox:
-    question: "The implied warranty of good faith and fair dealing requires that [PLAINTIFF] act reasonably.\
-      \ This is a broad defense that many people check off because of the policy argument that banks and\
-      \ debt buyers are unreasonable for collecting from people who can’t afford to pay back debts. \n\
-      Many people in this situation check off the fifth indented checkbox.\n\nDo you want to check off\
-      \ the fifth indented Excuse or Breach of Contract checkbox?"
+    question: 'The implied warranty of good faith and fair dealing requires that [PLAINTIFF] act reasonably.
+
+
+      This is a broad defense that many people check off because of a policy argument that it isn’t reasonable
+      for banks and debt buyers to collect from people who can’t afford to pay back debts.
+
+
+      Many people in this situation raise this argument.
+
+
+      Do you want to check off the fifth indented Excuse or Breach of Contract checkbox?'
   capacity_intro:
-    explanation: 'This defense may apply if, when you agreed to the contract:
+    explanation: 'This defense may apply if, when you opened the account:
+
 
       You were under 18; or
 
+
       A mental condition kept you from understanding the agreement or what it would mean for you.
 
-      Before sharing information about a mental condition:
 
-      Other people may be able to see it in court records.'
+      Before sharing information about a mental condition, note that other people may be able to see it
+      in court records.'
     fact_restatements: []
   capacity_minor_yes:
-    question: "You said that you were under 18 when you entered the agreement. This defense may apply.\
-      \ \nMany people in this situation check this box to keep the option of using this defense later."
+    question: 'This defense may apply if you were under 18 when you opened the account.
+
+
+      You said that you were under 18 when you opened this account.
+
+
+      Many people in this situation raise this defense.'
   capacity_disclosure:
-    question: Would you be willing to share this with the court, knowing that the information may become
-      part of the public record?
+    question: Would you be willing to share your mental condition with the court, knowing that the information
+      may become part of the public record?
+    routes:
+      'no': capacity_staff
+      unknown: capacity_disclosure_uncertain
   capacity_disclosure_yes:
-    question: "You said that you could not understand the agreement or its consequences when you entered\
-      \ it, and that you are willing to share this with the court. This defense may apply. \nMany people\
-      \ in this situation check this box to keep the option of using this defense later."
+    question: 'If you share your mental condition with the court, it may become a public record.
+
+
+      You said that you could not understand the agreement or its consequences when you entered it, and
+      that you are willing to share this with the court.
+
+
+      Many people in this situation raise this defense.'
   capacity_finish:
-    question: "You said that you were at least 18 and could understand the agreement when you made it.\
-      \ \nThis defense may not apply based on those answers."
+    question: 'This defense does not apply if you were at least 18 and were in a mental state to understand
+      the agreement when you made it.
+
+
+      You said that you were at least 18 and could understand the agreement when you made it.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to skip a Capacity defense?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: capacity_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: capacity_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: capacity_finish_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: capacity
+      checkbox_id: main
+      label: Capacity
+      include_on: 'no'
+    checkboxes: []
+    discussion_mode: decision
   capacity_age_uncertain:
     question: 'You’re not sure about your age or ability to understand the agreement at the time.
 
@@ -532,8 +1110,8 @@ nodes:
 
       Clinic staff can help you discuss what information may be relevant.'
   waiver_intro:
-    explanation: 'Waiver is a defense that may apply if the original creditor allowed you to change a
-      term of the agreement while the account was still open, such as:
+    explanation: 'Waiver is a defense that may apply if [ORIGINAL.CREDITOR] allowed you to change a term
+      of the agreement while the account was still open, such as:
 
       pay late without charging late fees; or
 
@@ -544,12 +1122,53 @@ nodes:
   waiver_payment_without_penalty:
     question: Did you skip or delay a payment to the original creditor without penalties like late fees?
   waiver_decision:
-    question: "You said that you skipped or delayed a payment to the original creditor without penalties\
-      \ like late fees. This defense may apply. \nMany people in this situation check this box to keep\
-      \ the option of using this defense later.\n\nDo you want to check off Waiver?"
+    question: 'This defense may apply if you skipped or delayed a payment to the original creditor without
+      penalties like late fees.
+
+
+      You said that you skipped or delayed a payment to [ORIGINAL.CREDITOR] without penalties like late
+      fees.
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Waiver?'
   waiver_finish:
-    question: "You haven’t identified a skipped or delayed payment that the original creditor allowed\
-      \ without penalties. \nThis defense does not apply based on that answer."
+    question: 'This defense only applies if you skipped or delayed a payment to the original creditor
+      without penalties like late fees.
+
+
+      You said that you did not skip or delay a payment to [ORIGINAL.CREDITOR] without penalties like
+      late fees.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Waiver?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: waiver_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: waiver_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: waiver_finish_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: waiver
+      checkbox_id: main
+      label: Waiver
+    checkboxes: []
+    discussion_mode: decision
   oral_modification_intro:
     explanation: "An oral modification is an agreement made by speaking, rather than in writing, to change\
       \ an existing contract. For example, you and [PLAINTIFF] may have agreed by phone to different payment\
@@ -561,12 +1180,51 @@ nodes:
       call, a confirmation message, or payments made under the changed terms may help clarify what was
       agreed.
   oral_modification_decision:
-    question: "You said that you and [PLAINTIFF] agreed to change the original contract during a conversation.\
-      \ This defense may apply. \nMany people in this situation check this box to keep the option of using\
-      \ this defense later.\n\nDo you want to check off Oral Modification?"
+    question: 'This defense may apply if you and the plaintiff agreed to change the original contract
+      during a conversation.
+
+
+      You said that you and [PLAINTIFF] agreed to change the original contract during a conversation.
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Oral Modification?'
   oral_modification_finish:
-    question: "You said that you and [PLAINTIFF] did not agree to change the contract during a conversation.\
-      \ \nThis defense may not apply based on that answer."
+    question: 'This defense only applies if you and the plaintiff agreed to change the original contract
+      during a conversation.
+
+
+      You said that you and [PLAINTIFF] did not agree to change the original contract during a conversation.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Oral Modification?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: oral_modification_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: oral_modification_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: oral_modification_finish_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: oral_modification
+      checkbox_id: main
+      label: Oral Modification
+    checkboxes: []
+    discussion_mode: decision
   tender_payment_intro:
     explanation: This defense may apply if you tried to make a payment to [PLAINTIFF], but [PLAINTIFF]
       refused to accept it.
@@ -578,28 +1236,73 @@ nodes:
   tender_payment_refused:
     question: Did you try to make a payment to [PLAINTIFF] that [PLAINTIFF] refused to accept?
   tender_payment_decision:
-    question: "You said that you tried to make a payment and [PLAINTIFF] refused to accept it. This defense\
-      \ may apply. \nMany people in this situation check this box to keep the option of using this defense\
-      \ later.\n\nDo you want to check off Tender of Payment?"
+    question: 'This defense may apply if you tried to make a payment and the plaintiff refused to accept
+      it.
+
+
+      You said that you tried to make a payment and [PLAINTIFF] refused to accept it.
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Tender of Payment?'
   tender_payment_finish:
-    question: "You haven’t identified a payment that you tried to make and [PLAINTIFF] refused to accept.\
-      \ \nThis defense may not apply based on that answer."
+    question: 'This defense may apply if you tried to make a payment and the plaintiff refused to accept
+      it.
+
+
+      You haven’t identified a payment that you tried to make and [PLAINTIFF] refused to accept.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Tender of Payment?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: tender_payment_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: tender_payment_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: tender_payment_finish_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: tender_payment
+      checkbox_id: main
+      label: Tender of Payment
+    checkboxes: []
+    discussion_mode: decision
   language_1632_intro:
-    explanation: "If you opened the credit card account with [PLAINTIFF] in another language, California\
-      \ law requires [PLAINTIFF] to provide a written translation in that language. [PLAINTIFF] must provide\
-      \ the required translation generally before the contract is signed and must include its terms. \n\
-      This defense may apply if you opened the account speaking a language other than English and the\
-      \ credit agreement provided to you was only in English."
+    explanation: 'If you opened the credit card account with [PLAINTIFF] in another language, California
+      law requires [PLAINTIFF] to provide a written translation of the agreement terms in that language.
+
+
+      [PLAINTIFF] must provide the required translation generally before the contract is signed.
+
+
+      This defense may apply if you opened the account speaking a language other than English and the
+      credit agreement provided to you was only in English.'
     fact_restatements:
     - fact_key: rule:language
       equals: other
       text: You said that your primary language is [LANGUAGE].
   language_english:
-    question: 'You said that your primary language is English.
+    question: 'This defense may not apply if your primary language is English.
 
 
-      This defense may not apply based on your primary language. The defense concerns an agreement mostly
-      discussed in a non-English language.'
+      You said that your primary language is English.
+
+
+      Many people in this situation skip this defense.'
   language_negotiation:
     fact_restatements: []
     question: Did you apply for the credit card in [LANGUAGE]?
@@ -609,11 +1312,48 @@ nodes:
       'yes': language_translation_present
       'no': language_1632_decision
   language_negotiation_no:
-    question: You said that you did not apply for the credit card in [LANGUAGE]. This defense may not
-      apply based on that answer.
+    question: 'This defense may not apply if you did not apply for the credit card in your primary language.
+
+
+      You said that you did not apply for the credit card in your primary language, [LANGUAGE].
+
+
+      Many people in this situation skip this defense.'
   language_translation_present:
-    question: "You said that you were given the credit card agreement in [LANGUAGE] before signing. \n\
-      This defense does not apply based on that answer."
+    question: 'This defense only applies if the original creditor did not give you a credit card agreement
+      in your primary language.
+
+
+      You said [ORIGINAL.CREDITOR] gave you a credit card agreement in your primary language, [LANGUAGE],
+      before you signed.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Violation of Civil Code Section 1632 Regarding Language?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: language_1632_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: language_1632_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: language_translation_present_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: language_1632
+      checkbox_id: main
+      label: Violation of Civil Code Section 1632 Regarding Language
+    checkboxes: []
+    discussion_mode: decision
   sol_buyer:
     question: 'Debt buyers often sue on older accounts or may not have records of a last payment you made
       to the original creditor.
@@ -637,16 +1377,61 @@ nodes:
   consideration_used_card:
     question: Did you ever use the card yourself?
   capacity_staff:
-    question: 'You said that you do not want to share this information with the court or are not sure.
+    question: 'If you share your mental condition with the court, it may become a public record.
 
-      Please raise your hand and speak with clinic staff before including information about your mental
-      condition in court papers.'
+
+      You said that you could not understand the agreement or its consequences when you entered it, but
+      that you do not want to share this information with the court.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Capacity?'
+    kind: choice
+    action: null
+    next: null
+    branches:
+    - id: 'yes'
+      label: Yes.
+      target: capacity_confirm
+      embedded_input: null
+    - id: 'no'
+      label: No.
+      target: capacity_confirm
+      embedded_input: null
+    - id: unknown
+      label: Not sure.
+      target: capacity_staff_dec13_unresolved
+      embedded_input: null
+    checkbox:
+      defense_id: capacity
+      checkbox_id: main
+      label: Capacity
+      include_on: 'yes'
+    checkboxes: []
+    discussion_mode: decision
   language_1632_decision:
-    question: "You said that:\nyour primary language is [LANGUAGE]\nthe agreement was mostly discussed\
-      \ in [LANGUAGE]\nyou were not given the agreement or translation in that language before signing\n\
-      This defense may apply if the law required a translation of your agreement in [LANGUAGE]. \nMany\
-      \ people in this situation check this box to keep the option of using this defense later.\n\nDo\
-      \ you want to check off Violation of Civil Code Section 1632 Regarding Language?"
+    question: 'This defense may apply if the original creditor did not give you a credit card agreement
+      in your primary language.
+
+
+      You said that:
+
+
+      your primary language is [LANGUAGE]
+
+
+      the agreement was mostly discussed in [LANGUAGE]
+
+
+      you were not given the agreement or translation in that language before signing
+
+
+      Many people in this situation raise this defense.
+
+
+      Do you want to check off Violation of Civil Code Section 1632 Regarding Language?'
   language_negotiation_uncertain:
     question: You’re not sure what language was used when you opened the account  or whether a translation
       was provided. Copies of the agreement and messages from when you opened the account may help clarify
@@ -670,39 +1455,63 @@ nodes:
     next: common_counts_first_checkbox
     question: ''
   common_counts_renege:
-    routes: &id001
+    routes:
       'yes': common_counts_second_checkbox
-      'no': common_counts_insurance
+      'no': common_counts_second_checkbox
       unknown: common_counts_renege_unresolved
   common_counts_insurance:
-    routes: &id002
+    routes:
       'yes': common_counts_third_checkbox
-      'no': common_counts_fourth
+      'no': common_counts_third_checkbox
       unknown: common_counts_insurance_unresolved
   common_counts_renege_resolve:
-    routes: *id001
+    routes:
+      'yes': common_counts_second_checkbox
+      'no': common_counts_second_checkbox
+      unknown: common_counts_renege_unresolved
   common_counts_insurance_resolve:
-    routes: *id002
+    routes:
+      'yes': common_counts_third_checkbox
+      'no': common_counts_third_checkbox
+      unknown: common_counts_insurance_unresolved
   common_counts_fourth:
     condition_key: selection:identity_theft
+    routes:
+      'yes': common_counts_fourth_checkbox
+      'no': common_counts_fourth_checkbox
+      unknown: common_counts_fourth_checkbox
   common_counts_fifth:
     condition_key: selection:fraud
+    routes:
+      'yes': common_counts_fifth_checkbox
+      'no': common_counts_fifth_checkbox
+      unknown: common_counts_fifth_checkbox
   excuse_modified:
-    routes: &id004
+    routes:
       'yes': excuse_third_checkbox
       'no': excuse_insurance
       unknown: excuse_modified_unresolved
   excuse_insurance:
-    routes: &id005
+    routes:
       'yes': excuse_fourth_checkbox
       'no': excuse_fifth_checkbox
       unknown: excuse_insurance_unresolved
   excuse_unconsented_change_resolve:
-    routes: *id003
+    routes:
+      'yes': excuse_first_checkbox
+      'no': excuse_second_checkbox
+      unknown: excuse_unconsented_change_unresolved
+    question: Did [PLAINTIFF] change the terms of the contract without your permission?
   excuse_modified_resolve:
-    routes: *id004
+    routes:
+      'yes': excuse_third_checkbox
+      'no': excuse_insurance
+      unknown: excuse_modified_unresolved
   excuse_insurance_resolve:
-    routes: *id005
+    routes:
+      'yes': excuse_fourth_checkbox
+      'no': excuse_fifth_checkbox
+      unknown: excuse_insurance_unresolved
   mitigation_settlement_pending:
     routes:
       unknown: mitigation_settlement_help
@@ -712,6 +1521,12 @@ nodes:
     routes:
       'yes': mitigation_first
       'no': mitigation_first
+    question: Did [PLAINTIFF] sue after rejecting a settlement offer from you?
+    question_variants:
+    - fact_key: field:CONSOLIDATION
+      equals: 'yes'
+      text: Did [PLAINTIFF] sue after rejecting a settlement offer from you or the debt consolidation
+        company?
   mitigation_second:
     routes:
       unknown: mitigation_second_checkbox
@@ -720,29 +1535,36 @@ nodes:
       'yes': mitigation_second
       'no': mitigation_second
       unknown: mitigation_second
-    question: Did the plaintiff try to call or email you to negotiate before suing?
+    question: Before suing, did [PLAINTIFF] try to call or email you to negotiate?
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: Did the plaintiff try to call or email you or the debt consolidation company to negotiate
-        before suing?
+      text: Before suing, did [PLAINTIFF] call or email you or your debt consolidation company to negotiate?
   common_counts_none:
     question: 'You said there are no issues under Common Counts with the amount or account being sued
       over.
 
       This defense does not apply.'
   fraud_identity_yes:
-    question: 'You said earlier that you suspect identity theft—someone else opened this account under
-      your name without your permission. This defense may apply since you suspect identity theft.
+    next: fraud_linked_decision
+    question: |-
+      You said earlier that you suspect identity theft—someone else opened this account under your name without your permission. This defense may apply since you suspect identity theft.
 
-      Many litigants who check off identity theft also check off this defense.'
+      Many litigants who check off identity theft also check off this defense.
+  fraud_not_reported:
+    question: |-
+      This defense does not apply if you don’t think you received false or incomplete information about this account.
+
+      You did not report receiving false or incomplete information about this account.
+
+      Many people in this situation skip this defense.
   fraud_buyer_yes:
     question: 'This defense may apply if you think [PLAINTIFF] or [ORIGINAL.CREDITOR] hid important facts
       about your account from you.
 
-      You said [PLAINTIFF] may have hidden important facts about your account from you.
+      You said [PLAINTIFF] or [ORIGINAL.CREDITOR] may have hidden important facts about your account from you.
 
-      Many people in this situation check this box to keep open this defense for later use.'
+      Many people in this situation raise this defense.'
   fraud_original_yes:
     question: 'This defense may apply if you think [PLAINTIFF] hid important facts about your account
       from you.
@@ -760,7 +1582,7 @@ nodes:
     routes:
       'yes': mitigation_second
       'no': mitigation_second
-      unknown: mitigation_contact_help
+      unknown: mitigation_second
   mitigation_contact_help:
     question: 'You said that you’re not sure whether [PLAINTIFF] tried to call or email to negotiate before
       suing. This may be because:
@@ -771,13 +1593,20 @@ nodes:
 
       or another reason'
   mitigation_settlement_help:
-    question: You said that you’re not sure whether [PLAINTIFF] negotiated with you after declining a
-      settlement offer that you made.
+    question: 'You said that you’re not sure whether [PLAINTIFF] sued you after rejecting a settlement
+      offer from you.
+
+
+      Looking at your past correspondence with [PLAINTIFF] may help you remember.'
     question_variants:
     - fact_key: field:CONSOLIDATION
       equals: 'yes'
-      text: You said that you’re not sure whether [PLAINTIFF] negotiated with you or the debt consolidation
-        company after declining a settlement offer.
+      text: 'You said that you’re not sure whether [PLAINTIFF] rejected a settlement offer from you or
+        the debt consolidation company before suing.
+
+
+        Looking at your past correspondence with [PLAINTIFF] and your debt consolidation company may help
+        you remember.'
   mitigation_consolidated:
     question: ''
     next: mitigation_settlement
@@ -813,10 +1642,13 @@ nodes:
       that you never applied for.'
     next: identity_stolen_card
   wrong_party_intro:
-    explanation: Wrong party means [PLAINTIFF] is suing you for a debt that someone else is legally responsible
-      for. For example, you may have been confused with someone who has a similar name. Another example
-      is being sued for a credit card someone else is responsible for, even if they allowed you to use
-      that card. If you signed an agreement with another person to open a joint account, you may be responsible.
+    explanation: 'Wrong party means [PLAINTIFF] is suing you for a debt that someone else is legally responsible
+      for. For example, you may have been confused with someone who has a similar name.
+
+
+      Another example is being sued for a credit card someone else is responsible for, even if they allowed
+      you to use that card. But if you signed an agreement with another person to open a joint account,
+      you may be responsible.'
     next: wrong_party_identity_choice_gate
   standing_creditor_type:
     kind: condition
@@ -1347,6 +2179,82 @@ nodes:
     routes:
       'yes': identity_recognized_choice
       'no': identity_account_choice
+  standing_original_first:
+    question: 'This argument may not apply if an original creditor is suing you, since the law doesn’t
+      require specific statements that they own the debt.
+
+
+      The plaintiff suing you, [PLAINTIFF], is an original creditor.
+
+
+      Many people in this situation skip this argument.
+
+
+      Do you want to argue that [PLAINTIFF] failed to claim ownership?'
+  mistake_decision:
+    question: Do you want to check off Mistake?
+  consideration_used:
+    kind: choice
+    action: null
+    next: null
+    question: 'This defense does not apply if you used the card.
+
+
+      You said you’ve used the card.
+
+
+      Many people in this situation skip this defense.
+
+
+      Do you want to check off Lack of Consideration?'
+    branches:
+    - id: 'yes'
+      label: 'Yes'
+      target: lack_of_consideration_confirm
+    - id: 'no'
+      label: 'No'
+      target: lack_of_consideration_confirm
+    - id: unknown
+      label: I’m not sure
+      target: consideration_used_dec13_unresolved
+    checkbox:
+      defense_id: lack_of_consideration
+      checkbox_id: main
+      label: Lack of Consideration
+    checkboxes: []
+    discussion_mode: decision
+  consideration_other_user:
+    question: Did you open the account explicitly for another person who used it?
+    fact_restatements: []
+  capacity_minor:
+    question: Were you under 18 when you opened this account?
+  unconscionable_contract_decision:
+    question: Do you want to check off Unconscionable Contract?
+  cause_recent_debt_choice:
+    question_variants:
+    - fact_key: rule:cause_both_dates_missing
+      equals: 'yes'
+      text: 'This argument may apply if your debt is from after July 1, 2024.
+
+
+        [PLAINTIFF]’s complaint does not include a last payment date or breach date.
+
+
+        Many people in this situation raise this argument and write in “debt incurred after July 1, 2024.
+
+
+        Raise your hand and notify clinic staff, who can give you more legal guidance.
+
+
+        Do you want to argue that [PLAINTIFF] sued for debt created after July 1, 2024?'
+  identity_clinic_notice:
+    next: identity_theft_confirm
+  identity_negative_notice:
+    next: identity_theft_confirm
+  identity_account_notice:
+    next: identity_theft_confirm
+  identity_recognized_notice:
+    next: identity_theft_confirm
 confirmation:
   selected: Based on your answers to this defense section, here are the checkboxes you’ve indicated you’d
     like to check off. Raise your hand and ask clinic staff for help if you have further questions about
@@ -1388,6 +2296,7 @@ presentation:
   - sol_original_preserve
   - sol_guidance
   - sol_written
+  - fraud_not_reported
   - fraud_buyer_yes
   - fraud_original_yes
   - fraud_identity_yes
@@ -1425,6 +2334,21 @@ presentation:
   - wrong_party_identity_choice_nov14_unknown
   - wrong_party_account_choice_nov14_unknown
   - sol_finish
+  - capacity_disclosure_uncertain
+  - laches_finish_dec13_unresolved
+  - mitigation_first_no_dec13_unresolved
+  - mitigation_second_no_dec13_unresolved
+  - rescission_no_request_dec13_unresolved
+  - rescission_granted_dec13_unresolved
+  - consideration_intended_dec13_unresolved
+  - accord_finish_dec13_unresolved
+  - capacity_finish_dec13_unresolved
+  - waiver_finish_dec13_unresolved
+  - oral_modification_finish_dec13_unresolved
+  - tender_payment_finish_dec13_unresolved
+  - language_translation_present_dec13_unresolved
+  - capacity_staff_dec13_unresolved
+  - consideration_used_dec13_unresolved
   context_preambles:
   - sol_checkbox_second
   - common_counts_first_checkbox
@@ -1502,36 +2426,114 @@ summary_labels:
     third: Delaware written contracts
   failure_to_mitigate:
     first: Settlement offer declined before suit
-    second: Attempted collection or settlement before suit
+    second: Failure to pursue timely collection or settlement
   common_counts:
-    first: Payments were not credited
-    second: A lower payment was agreed to but more is now demanded
-    third: Credit insurance payments were not made
-    fourth: Suspected identity theft was reported
-    fifth: Fraud misrepresentation or concealment was reported
+    first: Payments not credited
+    second: Lower amount agreed to but more demanded
+    third: Credit insurance payments not made
+    fourth: Identity theft
+    fifth: Fraud or misrepresentation
+    other: Other reason (write-in)
   excuse_breach:
-    first: Terms changed without consent
-    second: Payments were not credited
-    third: An agreed change was not honored
-    fourth: Credit insurance payments were not made
-    fifth: Unreasonable accommodation of the user’s financial situation
+    first: Contract terms changed without consent
+    second: Payments not credited
+    third: Agreed contract change not honored
+    fourth: Credit insurance payments not made
+    fifth: Unreasonable conduct under the contract
   standing_privity:
-    first: Ownership statement missing
-    second: Proof of legal ownership and obligation to pay
+    first: Failure to claim ownership and right to collect
+    second: Failure to provide proof of ownership
   failure_to_state_cause:
-    breach_parent: Breach of Contract parent checkbox
-    common_parent: Common Counts parent checkbox
-    breach_first: 'Breach: original creditor not identified'
-    breach_second: 'Breach: ownership allegation missing'
-    breach_third: 'Breach: account opening date missing'
-    breach_fourth: 'Breach: payment and breach dates missing'
-    breach_fifth: 'Breach: no proof of plaintiff ownership'
-    common_first: 'Common Counts: original creditor not identified'
-    common_second: 'Common Counts: ownership allegation missing'
-    common_third: Common Counts third checkbox — write-in reasons
-    common_third_recent_debt: Debt incurred after July 1, 2024 (same third checkbox)
-    common_third_ownership: 'Common Counts third checkbox: no proof of plaintiff ownership'
+    breach_parent: Breach of Contract
+    breach_first: Failure to identify the original creditor
+    breach_second: Failure to claim ownership and right to sue
+    breach_third: Failure to state the account opening date
+    breach_fourth: Failure to state the breach date
+    breach_fifth: Other (write-in)
+    common_parent: Common Counts
+    common_first: Failure to identify the original creditor
+    common_second: Failure to claim ownership and right to sue
+    common_third: Other (write-in)
 additional_nodes:
+- id: fraud_linked_decision
+  kind: choice
+  title: Fraud Misrepresentation and Concealment
+  discussion_topic: Fraud Misrepresentation and Concealment
+  discussion_mode: decision
+  question: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+  branches:
+  - id: 'yes'
+    label: Yes.
+    target: fraud_confirm
+  - id: 'no'
+    label: No.
+    target: fraud_confirm
+  - id: unknown
+    label: I don’t know.
+    target: fraud_decision_unresolved
+  checkbox:
+    defense_id: fraud
+    checkbox_id: main
+    label: Fraud, Misrepresentation, and Concealment
+- id: fraud_decision_retry
+  kind: condition
+  title: Fraud Misrepresentation and Concealment
+  discussion_topic: Fraud Misrepresentation and Concealment
+  discussion_mode: screening
+  question: ''
+  condition_key: selection:identity_theft
+  branches:
+  - id: 'yes'
+    label: Identity Theft selected
+    target: fraud_identity_yes
+  - id: 'no'
+    label: Identity Theft unselected
+    target: fraud_decision
+  - id: unknown
+    label: Identity Theft choice unavailable
+    target: fraud_decision
+- id: fraud_reported
+  kind: condition
+  question: ''
+  title: Fraud Misrepresentation and Concealment
+  discussion_topic: Fraud Misrepresentation and Concealment
+  discussion_mode: screening
+  condition_key: field:PLAINTIFF
+  branches:
+  - id: buyer
+    label: Debt buyer
+    target: fraud_buyer_yes
+  - id: original
+    label: Original creditor
+    target: fraud_original_yes
+  - id: unknown
+    label: Not sure
+    target: fraud_creditor_type_resolve
+- id: fraud_not_reported
+  kind: action
+  question: ''
+  title: Fraud Misrepresentation and Concealment
+  discussion_topic: Fraud Misrepresentation and Concealment
+  discussion_mode: screening
+  action: script_say:fraud:fraud_not_reported
+  next: fraud_decision
+- id: identity_report_gate
+  kind: condition
+  question: ''
+  title: Identity Theft
+  discussion_topic: Identity Theft
+  discussion_mode: screening
+  condition_key: rule:identity
+  branches:
+  - id: 'yes'
+    label: 'yes'
+    target: identity_theft_decision
+  - id: 'no'
+    label: 'no'
+    target: identity_theft_decision
+  - id: unknown
+    label: unknown
+    target: identity_theft_decision
 - id: identity_theft_confirm
   kind: choice
   question: Review your selections.
@@ -2261,7 +3263,7 @@ additional_nodes:
     target: identity_theft_decision
   - id: 'no'
     label: 'no'
-    target: identity_negative_choice
+    target: identity_report_gate
   - id: unknown
     label: unknown
     target: identity_card_unknown
@@ -2315,17 +3317,39 @@ additional_nodes:
     target: identity_theft_decision_nov14_unknown_help
 - id: identity_theft_decision
   kind: choice
-  question: 'Identity Theft may apply if you think someone stole your card to make purchases without your
-    permission on this account.
+  question: |-
+    Identity Theft may apply if you think:
 
+    Someone stole your identity to create the account, or
 
-    You think someone stole your card to make purchases without your permission.
+    Someone stole your card to make purchases without your permission on this account
 
+    You said either someone could have stolen your identity to create the account (since you don’t recognize it), or someone stole your card to make purchases.
 
-    Many people in this situation raise this defense.
+    Many people in this situation raise this argument.
 
+    Do you want to raise an Identity Theft defense?
+  question_variants:
+  - fact_key: rule:identity
+    equals: 'no'
+    text: |-
+      Identity Theft only applies if you think:
 
-    Do you want to raise an Identity Theft defense?'
+      Someone stole your identity to create the account, or
+
+      Someone stole your card to make purchases without your permission on this account
+
+      You said nobody stole your identity to create the account (since you recognize it as yours), and nobody stole your card to make purchases.
+
+      Many people in this situation skip this argument.
+
+      Do you want to raise an Identity Theft defense?
+  - fact_key: rule:identity
+    equals: 'unknown'
+    text: |-
+      You did not report unauthorized purchases with a stolen card. Whether you recognize the account is still unclear.
+
+      Do you want to raise an Identity Theft defense?
   title: Identity Theft
   discussion_topic: Identity Theft
   discussion_mode: decision
@@ -2335,7 +3359,7 @@ additional_nodes:
     target: identity_clinic_notice
   - id: 'no'
     label: No.
-    target: identity_recognize
+    target: identity_theft_confirm
   - id: unknown
     label: Not sure.
     target: identity_theft_decision_nov14_unknown
@@ -2939,6 +3963,486 @@ additional_nodes:
   question: ''
   action: script_finish:wrong_party:wrong_party_finish_selected
   next: wrong_party_confirm
+- id: capacity_disclosure_uncertain
+  kind: action
+  question: You’re not sure whether you want to share information about your mental condition with the
+    court. Ask a clarifying question or speak with clinic staff before deciding.
+  title: Capacity
+  discussion_topic: Capacity
+  discussion_mode: screening
+  action: script_issue:capacity:capacity_disclosure_uncertain_issue
+  next: capacity_disclosure_uncertain_help
+- id: capacity_disclosure_uncertain_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Capacity
+  discussion_topic: Capacity
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: capacity_disclosure
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: capacity_disclosure_uncertain_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: laches_finish_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Laches
+  discussion_topic: Laches
+  discussion_mode: screening
+  action: script_issue:laches:laches_finish_dec13_unresolved_issue
+  next: laches_finish_dec13_unresolved_help
+- id: laches_finish_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Laches
+  discussion_topic: Laches
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: laches_finish
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: laches_finish_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: mitigation_first_no_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Failure to Mitigate
+  discussion_topic: Failure to Mitigate
+  discussion_mode: screening
+  action: script_issue:failure_to_mitigate:mitigation_first_no_dec13_unresolved_issue
+  next: mitigation_first_no_dec13_unresolved_help
+- id: mitigation_first_no_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Failure to Mitigate
+  discussion_topic: Failure to Mitigate
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: mitigation_first_no
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: mitigation_first_no_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: mitigation_second_no_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Failure to Mitigate
+  discussion_topic: Failure to Mitigate
+  discussion_mode: screening
+  action: script_issue:failure_to_mitigate:mitigation_second_no_dec13_unresolved_issue
+  next: mitigation_second_no_dec13_unresolved_help
+- id: mitigation_second_no_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Failure to Mitigate
+  discussion_topic: Failure to Mitigate
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: mitigation_second_no
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: mitigation_second_no_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: rescission_no_request_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Rescission
+  discussion_topic: Rescission
+  discussion_mode: screening
+  action: script_issue:rescission:rescission_no_request_dec13_unresolved_issue
+  next: rescission_no_request_dec13_unresolved_help
+- id: rescission_no_request_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Rescission
+  discussion_topic: Rescission
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: rescission_no_request
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: rescission_no_request_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: rescission_granted_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Rescission
+  discussion_topic: Rescission
+  discussion_mode: screening
+  action: script_issue:rescission:rescission_granted_dec13_unresolved_issue
+  next: rescission_granted_dec13_unresolved_help
+- id: rescission_granted_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Rescission
+  discussion_topic: Rescission
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: rescission_granted
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: rescission_granted_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: consideration_intended_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Lack of Consideration
+  discussion_topic: Lack of Consideration
+  discussion_mode: screening
+  action: script_issue:lack_of_consideration:consideration_intended_dec13_unresolved_issue
+  next: consideration_intended_dec13_unresolved_help
+- id: consideration_intended_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Lack of Consideration
+  discussion_topic: Lack of Consideration
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: consideration_intended
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: consideration_intended_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: accord_finish_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Accord and Satisfaction
+  discussion_topic: Accord and Satisfaction
+  discussion_mode: screening
+  action: script_issue:accord_satisfaction:accord_finish_dec13_unresolved_issue
+  next: accord_finish_dec13_unresolved_help
+- id: accord_finish_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Accord and Satisfaction
+  discussion_topic: Accord and Satisfaction
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: accord_finish
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: accord_finish_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: capacity_finish_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Capacity
+  discussion_topic: Capacity
+  discussion_mode: screening
+  action: script_issue:capacity:capacity_finish_dec13_unresolved_issue
+  next: capacity_finish_dec13_unresolved_help
+- id: capacity_finish_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Capacity
+  discussion_topic: Capacity
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: capacity_finish
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: capacity_finish_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: waiver_finish_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Waiver
+  discussion_topic: Waiver
+  discussion_mode: screening
+  action: script_issue:waiver:waiver_finish_dec13_unresolved_issue
+  next: waiver_finish_dec13_unresolved_help
+- id: waiver_finish_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Waiver
+  discussion_topic: Waiver
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: waiver_finish
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: waiver_finish_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: oral_modification_finish_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Oral Modification
+  discussion_topic: Oral Modification
+  discussion_mode: screening
+  action: script_issue:oral_modification:oral_modification_finish_dec13_unresolved_issue
+  next: oral_modification_finish_dec13_unresolved_help
+- id: oral_modification_finish_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Oral Modification
+  discussion_topic: Oral Modification
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: oral_modification_finish
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: oral_modification_finish_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: tender_payment_finish_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Tender of Payment
+  discussion_topic: Tender of Payment
+  discussion_mode: screening
+  action: script_issue:tender_payment:tender_payment_finish_dec13_unresolved_issue
+  next: tender_payment_finish_dec13_unresolved_help
+- id: tender_payment_finish_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Tender of Payment
+  discussion_topic: Tender of Payment
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: tender_payment_finish
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: tender_payment_finish_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: language_translation_present_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Violation of Civil Code Section 1632 Regarding Language
+  discussion_topic: Violation of Civil Code Section 1632 Regarding Language
+  discussion_mode: screening
+  action: script_issue:language_1632:language_translation_present_dec13_unresolved_issue
+  next: language_translation_present_dec13_unresolved_help
+- id: language_translation_present_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Violation of Civil Code Section 1632 Regarding Language
+  discussion_topic: Violation of Civil Code Section 1632 Regarding Language
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: language_translation_present
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: language_translation_present_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: capacity_staff_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Capacity
+  discussion_topic: Capacity
+  discussion_mode: screening
+  action: script_issue:capacity:capacity_staff_dec13_unresolved_issue
+  next: capacity_staff_dec13_unresolved_help
+- id: capacity_staff_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Capacity
+  discussion_topic: Capacity
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: capacity_staff
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: capacity_staff_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
+- id: consideration_used_dec13_unresolved
+  kind: action
+  question: You’re not sure which choice to make. Ask a clarifying question or speak with clinic staff
+    before deciding.
+  title: Lack of Consideration
+  discussion_topic: Lack of Consideration
+  discussion_mode: screening
+  action: script_issue:lack_of_consideration:consideration_used_dec13_unresolved_issue
+  next: consideration_used_dec13_unresolved_help
+- id: consideration_used_dec13_unresolved_help
+  kind: choice
+  question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to
+    the pending question and provide the missing answer.
+  title: Lack of Consideration
+  discussion_topic: Lack of Consideration
+  discussion_mode: questions
+  branches:
+  - id: retry
+    label: Return to the question.
+    target: consideration_used
+    embedded_input: null
+  - id: unknown
+    label: Not sure.
+    target: consideration_used_dec13_unresolved_help
+    embedded_input: null
+  idk_skip_branch_id: unknown
+  validation:
+    type: enum
+    categories:
+      retry: The user is ready to answer the pending question again, including saying they have no further
+        questions.
+      unknown: The user remains unsure or has not supplied a resolution.
 field_returns:
   standing_creditor_type_resolve:
     field: guided_creditor_type
@@ -3021,11 +4525,12 @@ sol_choice_labels:
   'yes': Yes, include this defense
   'no': No, leave this defense out
   unknown: I’m not sure yet
-revision_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v3.docx
+revision_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
 confirmation_reminders: {}
 main_checkbox_names:
   standing_privity: Standing/Privity
-  common_counts: Common Counts
+  common_counts: Common Counts Only
+  fraud: Fraud, Misrepresentation, and Concealment
 checkbox_parents:
   statute_of_limitations:
     first: main
@@ -3079,6 +4584,7 @@ checkbox_ordinals:
     third: 3
     fourth: 4
     fifth: 5
+    other: 6
   excuse_breach:
     first: 1
     second: 2
@@ -3107,7 +4613,7 @@ combined_checkbox_choices:
     - wrong_party_account_choice
     - wrong_party_recognized_choice
 checkbox_choice_labels:
-  identity_theft_decision: 'Identity Theft: stolen-card purchases'
+  identity_theft_decision: Raise Identity Theft?
   identity_negative_choice: 'Identity Theft: no stolen-card purchases reported'
   identity_account_choice: 'Identity Theft: account opened without permission'
   wrong_party_identity_choice: 'Wrong Party: Identity Theft was selected'
@@ -3117,6 +4623,6 @@ checkbox_choice_labels:
 date_restatement_positions:
   cause_breach_dates_choice: 1
   cause_recent_debt_choice: 1
-shared_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx
-identity_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx
-wrong_party_source: docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx
+shared_source: docs/source-material/2026-12-14/2026.12.14 Interface-Behavior.docx
+identity_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx
+wrong_party_source: docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx

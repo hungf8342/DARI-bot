@@ -1,5 +1,5 @@
-# October 30 preliminary intake; original-creditor missing/unknown alternatives support November 14 routing.
-source: docs/source-material/2026-10-30/2026.10.30-preliminary-fields.docx
+# December 13 approved source.
+source: docs/source-material/2026-12-13/2026.12.13 Preliminary-Question-Fields.docx
 fields:
   guided_case_number:
     field: CASE.NUMBER
@@ -15,7 +15,7 @@ fields:
     field: PLAINTIFF
     tag: PLAINTIFF-NAME
     label: Plaintiff
-    title: Who is suing you?
+    title: Who is suing?
     input_type: text
     binding: get_plaintiff_name
     help:
@@ -61,7 +61,7 @@ fields:
     field: LAW.FIRM
     tag: LAW-FIRM
     label: Plaintiff’s law firm
-    title: Which law firm is helping the plaintiff sue?
+    title: Who is the law firm helping plaintiff sue?
     input_type: text
     binding: prelim_law_firm
     help:
@@ -203,7 +203,8 @@ fields:
     field: OWNERSHIP
     tag: OWNERSHIP
     label: Ownership stated
-    title: Does the plaintiff state it is the true legal owner of the debt and has the right to collect?
+    title: Does the plaintiff state it is the true legal owner of the debt and that it has the right to
+      collect?
     input_type: choice
     binding: prelim_ownership_claim
     help:

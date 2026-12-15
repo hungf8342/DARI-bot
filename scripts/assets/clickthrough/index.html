@@ -36,6 +36,8 @@
     <li data-stage="19" data-section="oral_modification"><span class="step-number">20</span><span>19. Oral Modification</span></li>
     <li data-stage="20" data-section="tender_payment"><span class="step-number">21</span><span>20. Tender of Payment</span></li>
     <li data-stage="21" data-section="language_1632"><span class="step-number">22</span><span>21. Violation of Civil Code Section 1632 Regarding Language</span></li>
+    <li data-stage="22" data-section="final_review"><span class="step-number">23</span><span>Final review</span></li>
+    <li data-section="current" hidden><span class="step-number" aria-hidden="true">↪</span><span>Return to current question</span></li>
   </ol></nav>
   <div class="layout">
     <main id="main-content" aria-busy="true">
@@ -51,7 +53,7 @@
         <p id="form-error" class="error" role="alert" hidden></p>
         <div class="form-footer"><button id="next" class="primary-button" type="submit" disabled><span id="next-label">Next</span><span aria-hidden="true">→</span></button><span id="step-note" class="quiet"></span></div>
       </form>
-      <div class="source-note">November 14 clinic scripts · defenses 1–5: November 15 v3 · shared steps, Identity Theft and Wrong Party: v4 · 21 defenses</div>
+      <div class="source-note">December 13 clinic scripts and preliminary fields · 21 defenses</div>
     </main>
     <aside class="sidebar" aria-label="Help with this page">
       <section><div class="aside-icon" id="aside-icon" aria-hidden="true">i</div><h2 id="aside-title">Why we ask</h2><p id="why">You’re in control of the choices you make.</p></section>
@@ -61,6 +63,11 @@
   </div>
   <dialog id="case-dialog" aria-labelledby="case-title"><div class="dialog-head"><h2 id="case-title">Your case details</h2><button class="icon-button" id="close-details" aria-label="Close case details">×</button></div><p class="quiet">Details confirmed in this guided review.</p><div id="case-fields"></div><p id="case-default-note" class="small-note">Example fields are prefilled. Each becomes part of the review only after you confirm it with Next.</p></dialog>
   <dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">Start a new review?</h2><p>This clears the answers and checkbox choices in this tab.</p><div class="dialog-actions"><button class="outline-button" id="cancel-restart">Keep reviewing</button><button class="primary-button" id="confirm-restart">Start over</button></div></dialog>
+  <dialog id="checkbox-dialog" aria-labelledby="checkbox-title">
+    <div class="dialog-head"><h2 id="checkbox-title"></h2><button class="icon-button" id="close-checkbox" aria-label="Close checkbox choices">×</button></div>
+    <p class="quiet">Choose which answer to change for this checkbox.</p>
+    <div id="checkbox-choices"></div>
+  </dialog>
   <section class="chat-panel" id="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
     <div class="chat-header"><div><span class="eyebrow">HELP WITH THIS PAGE</span><h2 id="chat-title">Ask a question</h2></div><button class="icon-button" id="close-chat" aria-label="Close clarification chat">×</button></div>
     <div class="chat-context" id="chat-context"></div>

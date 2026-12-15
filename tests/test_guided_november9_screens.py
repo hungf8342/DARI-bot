@@ -40,29 +40,17 @@ def begin(defense, **kwargs):
 
 
 def test_screen_map_is_complete_and_headers_are_extracted_from_the_approved_word_document():
-    source = ROOT / CONTENT['source']
-    assert source.name == '2026.11.14 Affirmative-Defense-Scripts.docx'
+    module = runpy.run_path(str(ROOT / 'scripts/extract_script_formatting.py'))
+    assert CONTENT['source'].endswith('2026.12.14 Affirmative-Defense-Scripts.docx')
     assert SCREEN_LAYOUT['source'] == CONTENT['source'] == SOURCE_FORMATTING['source']
-    ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
-    with ZipFile(source) as document:
-        footnotes = ET.fromstring(document.read('word/footnotes.xml'))
-    raw = {p.get('{'+ns['w']+'}id'): ''.join(t.text or '' for t in p.findall('.//w:t',ns)).strip().removeprefix('NEW SCREEN:').strip()
-           for p in footnotes}
-    module=runpy.run_path(str(ROOT/'scripts/extract_script_formatting.py'))
-    revised=module['extract_formatting'](ROOT/CONTENT['revision_source'])
-    raw={key:value for key,value in raw.items() if int(key)>=37}
-    raw.update({'v3:'+key:value for key,value in revised['screen_headers'].items() if 1<=int(key)<=31})
-    latest=module['extract_formatting'](ROOT/CONTENT['shared_source'])
-    raw.update({'v4:'+key:value for key,value in latest['screen_headers'].items() if int(key)==0 or 32<=int(key)<=45})
+    raw = module['extract_formatting'](ROOT / CONTENT['source'])['screen_headers']
     assert raw == SOURCE_FORMATTING['screen_headers']
-    used = {SCREEN_LAYOUT['clarification_footnote'], *SCREEN_LAYOUT['excluded_footnotes']}
+    used = set(SCREEN_LAYOUT['excluded_footnotes'])
     for node, spec in SCREEN_LAYOUT['headers'].items():
         assert node in TREE.node_map or node in INTRO_DEFENSES or node in EXTRA_SCREENS or node in PARENT_SCREENS
         used.add(spec['footnote'])
         used.update(v['footnote'] for v in spec.get('variants', []))
     assert used == set(raw)
-    assert not SCREEN_LAYOUT['excluded_footnotes']
-    module=runpy.run_path(str(ROOT/'scripts/extract_script_formatting.py'))
     assert module['extract_prototype_formatting']() == SOURCE_FORMATTING
 
 
@@ -80,14 +68,14 @@ def test_every_defense_has_a_source_header_and_can_reach_its_own_review(defense)
             assert page['rows'] and 'open_questions' in page
             assert page['body'] == [CONTENT['confirmation']['empty']]
             return
-        value = 'continue' if current.current in CONTINUE_PAGES else 'English' if page['input_type']=='text' else 'no'
+        value = 'continue' if current.current in CONTINUE_PAGES else 'English' if page['input_type']=='text' else 'yes' if current.current=='capacity_finish' else 'no'
         current = step(current, value)
     pytest.fail(defense)
 
 
 @pytest.mark.parametrize('defense,values,outcome,header', [
     ('laches',['no','no','no'],'laches_finish','Laches does not apply'),
-    ('fraud',['no'],'fraud_finish','Fraud, Misrepresentation, and Concealment does not apply'),
+    ('fraud',['no'],'fraud_decision','Do you want to raise a Fraud, Misrepresentation, and Concealment defense?'),
     ('rescission',['no'],'rescission_no_request','Rescission does not apply'),
     ('rescission',['yes','no'],'rescission_granted','Rescission does not apply'),
     ('lack_of_consideration',['yes'],'consideration_used','Lack of Consideration does not apply'),
@@ -97,19 +85,23 @@ def test_every_defense_has_a_source_header_and_can_reach_its_own_review(defense)
     ('oral_modification',['no'],'oral_modification_finish','Oral Modification does not apply'),
     ('tender_payment',['no'],'tender_payment_finish','Tender of Payment does not apply'),
 ])
-def test_no_offer_results_have_their_own_screen_before_review(defense,values,outcome,header):
+def test_negative_results_use_their_current_source_screen_before_review(defense,values,outcome,header):
     current = begin(defense)
     for value in values:
         assert current.page()['answer_responses'][value] == []
         current = step(current,value)
     assert current.current == outcome
     page = current.page()
-    assert page['title'] == header and page['input_type']=='continue'
-    assert 'does not apply' in ' '.join(page['body']) or 'may not apply' in ' '.join(page['body'])
+    assert 'does not apply' in ' '.join(page['body']) or 'may not apply' in ' '.join(page['body']) or 'only applies' in ' '.join(page['body']) or 'skip this defense' in ' '.join(page['body'])
     assert current._current_defense() == defense
-    with pytest.raises(ValueError,match='Choose Next'):
-        step(current,'yes')
-    current = step(current)
+    if page['input_type'] == 'choice':
+        assert page['title'].startswith('Do you want to')
+        current = step(current,'yes' if 'skip' in page['title'] else 'no')
+    else:
+        assert page['title'] == header
+        with pytest.raises(ValueError,match='Choose Next'):
+            step(current,'yes')
+        current = step(current)
     assert current.current == DEFENSES[defense]['summary']
     assert current.page()['body'] == [CONTENT['confirmation']['empty']]
 
@@ -122,11 +114,11 @@ def test_mitigation_guidance_and_parent_have_separate_screens(consolidation,cont
     assert current.current=='mitigation_settlement'
     current=step(current,settlement)
     assert current.current==('mitigation_first_checkbox' if settlement=='yes' else 'mitigation_first_no')
-    current=step(current,'yes' if settlement=='yes' else 'continue')
+    current=step(current,'yes' if settlement=='yes' else 'no')
     assert current.current=='mitigation_contact'
     current=step(current,contact)
     assert current.current==('mitigation_second_no' if contact=='yes' else 'mitigation_second_checkbox')
-    current=step(current,'continue' if contact=='yes' else 'yes')
+    current=step(current,'no' if contact=='yes' else 'yes')
     assert current.current==DEFENSES['failure_to_mitigate']['summary']
     assert current.page()['input_type']=='summary'
     assert current.session.checkbox_selections['failure_to_mitigate']['main']==('include' if settlement=='yes' or contact=='no' else 'exclude')
@@ -134,7 +126,7 @@ def test_mitigation_guidance_and_parent_have_separate_screens(consolidation,cont
 
 
 @pytest.mark.parametrize('defense,values,parent', [
-    ('common_counts',['yes','no','no'],'guided_common_counts_parent'),
+    ('common_counts',['yes','no','no','no','no','no','no'],'guided_common_counts_parent'),
     ('excuse_breach',['no','yes','no','no','no'],'guided_excuse_breach_parent'),
 ])
 def test_other_derived_parent_checkboxes_get_source_information_screens(defense,values,parent):
@@ -155,11 +147,11 @@ def test_capacity_opening_date_and_staff_referral_are_distinct_screens():
     current=step(current)
     assert current.current=='capacity_minor'
     current=step(current,'no');current=step(current,'yes');current=step(current,'no')
-    assert current.current=='capacity_staff_help'
-    assert current.page()['title']=='Ask clinic staff for help'
-    assert 'Please raise your hand' in ' '.join(current.page()['body'])
-    assert step(current,'unknown').current=='capacity_staff_help'
-    assert step(current,'resolved').current==DEFENSES['capacity']['summary']
+    assert current.current=='capacity_staff'
+    assert current.page()['title']=='Do you want to raise a Capacity defense?'
+    assert 'public record' in ' '.join(current.page()['body'])
+    assert step(current,'unknown').current=='capacity_staff_dec13_unresolved_help'
+    assert step(current,'no').current==DEFENSES['capacity']['summary']
 
 
 @pytest.mark.parametrize('defense,node', [('fraud','fraud_hidden_facts'),('waiver','waiver_payment_without_penalty'),('oral_modification','oral_modification_agreement'),('tender_payment','tender_payment_refused')])
@@ -195,22 +187,19 @@ def test_full_traversal_reaches_all_twenty_one_sections_and_final_review(path):
             assert row['label'] == (f'({ordinal}) '+expected if ordinal else expected)
             assert row['detail'] == 'Nested checkbox'
     if path=='yes':
-        assert {'guided_capacity_opening','guided_oral_modification_change'} <= visited
-        assert not (set(PARENT_SCREENS) & visited)
+        assert 'guided_capacity_opening' in visited
+    assert 'guided_oral_modification_change' not in visited
+    assert not (set(PARENT_SCREENS) & visited)
     assert not {'failure_to_mitigate_decision','common_counts_decision','excuse_breach_decision',
                 'mitigation_contact_uncertain','mitigation_settlement_uncertain'} & visited
 
 
-def test_uncertain_mitigation_contact_stays_unknown_after_shared_clarification():
+def test_uncertain_mitigation_contact_stays_unknown_on_the_direct_offer():
     current=begin('failure_to_mitigate')
-    for value in ['no','continue','unknown']:
+    for value in ['no','no','unknown']:
         current=step(current,value)
-    assert current.current=='mitigation_contact_help_help'
-    assert current.page()['title']=='Ready to return to the pending question?'
-    assert any(block['type']=='list' for block in current.page()['body_blocks'])
-    current=step(current)
-    assert current.current=='mitigation_contact_resolve'
-    current=step(current,'unknown')
     assert current.current=='mitigation_second_checkbox'
     assert current.session.defense_answers['mitigation_contact']=='unknown'
-    assert not current.session.checkbox_selections.get('failure_to_mitigate')
+    current=step(current,'yes')
+    assert current.current==DEFENSES['failure_to_mitigate']['summary']
+    assert current.session.checkbox_selections['failure_to_mitigate']['second']=='include'

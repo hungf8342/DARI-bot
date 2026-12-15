@@ -12,22 +12,18 @@ fact-only example or `--blank` to start without prefilled examples.
 
 ## Source and scope
 
-The current governing source is [the November 14 script](source-material/2026-11.14/2026.11.14%20Affirmative-Defense-Scripts.docx).
-Defenses 1–5 use [November 15 v3](source-material/2026-11-15/2026.11.15%20Affirmative-Defense-Scripts-v3.docx).
-Shared steps, Identity Theft, and Wrong Party use [November 15 v4](source-material/2026-11-15/2026.11.15%20Affirmative-Defense-Scripts-v4.docx).
-Defenses 8–21 retain November 14 wording and routing.
-The prototype includes all 21 defenses in Attachment 4 order. Preliminary intake retains its 18 October 30 fields and separate
-review.
+The current sources are the [December 14 defense scripts](source-material/2026-12-14/2026.12.14%20Affirmative-Defense-Scripts.docx)
+and [preliminary fields](source-material/2026-12-13/2026.12.13%20Preliminary-Question-Fields.docx).
+The [Interface Behavior document](source-material/2026-12-14/2026.12.14%20Interface-Behavior.docx)
+governs navigation, descriptive answer labels, display rules, and 24-hour inactivity.
+All 21 defenses and 18 preliminary fields use these sources. See the
+[December routing notes](source-material/2026-12-13/README.md) for confirmed
+interpretations, explicit negative choices, skip semantics, and missing-date rules.
 
-The November 14 `NEW SCREEN:` footnotes determine headers and screen boundaries,
-with defenses 1–5 from v3 and shared steps/Identity Theft/Wrong Party from v4.
-Revised references use `v3:` and `v4:` keys to preserve later source IDs.
-`screen_layout.yaml` maps their IDs to the prototype's nodes and conditional
-variants; `script_formatting.yaml` extracts the actual headers, source
-paragraph indices, paragraph/list structure, and document fingerprint. All 145 source header references are accounted for, including retained metadata
-for parent screens now merged into confirmation. The Common Counts Only fourth nested checkbox is offered when the user selected
-Identity Theft. Reported suspicion alone does not select or offer that checkbox. Mistake has no new
-footnote and retains its combined explanation/checkbox screen under its name.
+December `NEW SCREEN:` footnotes determine headers and screen boundaries.
+`screen_layout.yaml` maps their IDs to nodes and variants; `script_formatting.yaml`
+records accepted paragraphs, lists, source indices, and document fingerprints.
+Author-facing field and structure tables remain internal.
 
 A new screen's explanation stays with that screen and does not appear as feedback
 on the question leading to it. When the source supplies a response without a new
@@ -50,23 +46,27 @@ contact and shows the second checkbox’s result. This order applies with and wi
 a debt consolidation company.
 
 Capacity has an Account opening date screen between its introduction and age
-question. Oral Modification has a Contract Change screen only when the user
-previously reported an agreed change that was not honored. Conditional creditor,
+question. Oral Modification proceeds directly to its agreement question. Conditional creditor,
 consolidation, and language text uses confirmed session facts. Unknowns remain
 separate from No. Shared clarification uses its source header and Next returns to
 the pending question. Staff referrals still require explicit resolution.
 
 Common Counts' first nested checkbox and Excuse's second and fifth are offered
-without additional screening, as directed by the script. Common Counts' fifth
-nested checkbox depends on the user's explicit Fraud selection. Its fourth nested
-checkbox is not offered. The language section asks whether the creditor gave the
-translated agreement; No can lead to an offer, while Yes finishes without one.
+without additional screening, as directed by the script. Common Counts offers all
+five nested choices; its identity/fraud guidance uses earlier defense selections. The language section asks whether the creditor gave the
+translated agreement; both outcomes offer an explicit checkbox choice with their matching guidance.
 Missing language is collected before language-specific questions.
+
+The clarified December replacement records an explicit Lack of Consideration
+checkbox choice immediately after reported personal card use. Either choice ends
+the section; only No personal use leads to the intended-other-user question.
+Common Counts restates declined Identity Theft/Fraud defenses using the revised
+source copy, without claiming that the underlying events never happened.
 
 Each section ends in its own summary or no-offer result page. The final review
 shows all 21 defenses, nested options, selections, and unresolved questions. Case
 details remain accessible throughout. Short answers and date/amount formats follow
-the preliminary script. Browser progress is tab-local; the v4 update uses
+the preliminary script. Browser progress is tab-local; the December update uses
 a new storage key to start a fresh review instead of importing an obsolete path.
 
 ## Current shared steps and Standing/Privity
@@ -88,9 +88,9 @@ Standing/Privity original-creditor cases now ask about the main defense, then tw
 separate arguments if selected. Both arguments show the revised original-creditor
 skip guidance. Debt-buyer cases keep separate claim/proof choices with the new
 wording. Every uncertain choice requires clarification. The current source and
-binding details are in [the November 15 source notes](source-material/2026-11-15/README.md).
+binding details are in [the December source notes](source-material/2026-12-13/README.md).
 
-## November 14 routing decisions retained for other defenses
+## Routing and retained answers
 
 All tracked insertions/deletions are read in Word's accepted revision view. The
 source `.docx` retains its tracked changes and comments. Reviewer comments are
@@ -106,18 +106,18 @@ Failure to State a Cause of Action now follows the revised Breach of Contract
 and Common Counts groups. Buyer-only ownership checks stay buyer-only; known
 negative screening guidance still leaves checkbox choices to the user. Unknown
 complaint contents return to intake. Either a complaint payment date or breach
-date strictly after July 1, 2024 offers the new Common Counts write-in reason and
+date strictly after July 1, 2024, or both dates explicitly missing, offers the new Common Counts write-in reason and
 clinic guidance. As confirmed by the user, it shares the physical third checkbox
 with “no proof of plaintiff ownership”; the two reasons are recorded independently
 and either included reason checks that single box. Parent and main boxes derive
 from explicit nested choices.
 
-Identity Theft v4 offers explicit choices after either stolen-card answer and
-for both recognized and unrecognized accounts. Either Yes keeps its shared box
-selected, with each reason separately editable. Wrong Party v4 finishes immediately
+Identity Theft offers explicit choices after either stolen-card answer. Yes raises
+the defense and ends it after its clinic notice; No continues to the recognized or
+unrecognized account choice. Reasons remain separately recorded and editable. Wrong Party v4 finishes immediately
 after Yes on its Identity Theft path; No proceeds to an explicit recognition-based
 choice. Recognized accounts are offered that choice too. Clinic notices follow
-the selected-box checkpoints. See [current routing notes](source-material/2026-11-15/README.md).
+the selected-box checkpoints. See [current routing notes](source-material/2026-12-13/README.md).
 
 A new browser storage key starts a fresh review for this source version. Existing
 SQLite/CSV records and original tree-version values are preserved. The guide has
@@ -125,7 +125,7 @@ no supported cross-version resume from an old 17-defense browser path.
 
 ## Script wording and formatting
 
-The approved Word documents govern wording and user-facing paragraph/list structure. The formatting extractor reads paragraphs, lists, and screen footnotes from November 14, combines v3 defenses 1–5 with v4 shared steps, Identity Theft, and Wrong Party, and records all three source fingerprints. Each revised paragraph carries its own source path and original paragraph index. `script_formatting.yaml` records source paragraphs, Word list
+The approved Word documents govern wording and user-facing paragraph/list structure. The formatting extractor reads paragraphs, lists, and screen footnotes from the complete December 14 source and records its fingerprint and original paragraph indices. `script_formatting.yaml` records source paragraphs, Word list
 levels, and the source document's SHA-256 fingerprint. Regenerate and verify it with:
 
 ```bash
@@ -141,11 +141,11 @@ Reviewer-outline bullets around an entire quoted reply are not presented as
 user-facing list items. The source's actual lists inside quoted explanations are
 preserved, including their separate groups. Text is inserted safely as text.
 
-The formatting layer preserves paragraphs and lists; the SOL adapter implements the November 15 screen boundaries and routing. Tests compare the generated metadata against this mixed source and verify that all 14 later defenses retain their nodes and routes.
+The formatting layer preserves paragraphs and lists; the SOL adapter implements the December 13 screen boundaries and routing. Tests verify source metadata, defense branches, explicit choices, edits, and collection persistence.
 
 ## SOL screen placement
 
-November 15 SOL footnotes define these screens and their headers. Bold directions remain internal;
+December 13 SOL footnotes define these screens and their headers. Bold directions remain internal;
 paragraphs, lists, and indentation preserve source structure within each screen.
 
 | Screen | Content and behavior |
@@ -198,9 +198,9 @@ full explanation with the same checkbox question. Previews do not record a choic
 
 ## Initial defense screens
 
-Every defense starts with its source heading; the Fraud heading includes the November 14 punctuation. For defenses without
+Every defense starts with its source heading; the Fraud heading includes the approved source punctuation. For defenses without
 screening branches (Ambiguity, Mistake, and Unconscionable Contract), the full
-November 14 explanation and checkbox question appear in the body on that screen.
+December 13 explanation and checkbox question appear in the body on that screen.
 Word bullet lists and paragraph spacing are preserved.
 
 Laches has a separate general-explanation screen, headed “Laches,” followed by
@@ -239,14 +239,14 @@ advance the guide. Approved explanations stay available if the model is unavaila
 
 ## Implementation
 
-`defense_content.yaml` contains November 14 copy and route overrides, with
+`defense_content.yaml` contains December 14 copy and route overrides, with
 defenses 1–5 from v3 and shared steps/Identity Theft/Wrong Party from v4.
 `screen_layout.yaml` maps the source footnotes to headers and informational screens.
 `workflow.py` validates those overrides into a prototype-specific tree, renders
 pages and clarification context from that tree, and replays validated histories.
 `base_tree.yaml` remains the shared base tree for these overlays and
 session bindings. Its historical node IDs are retained for validated replay.
-`intake_fields.yaml` retains the October 30 intake. SOL's dependency
+`intake_fields.yaml` uses the December 13 intake. SOL's dependency
 map remains in `sol_checkbox_dependencies.yaml` and `sol_dependency_map.py`.
 
 `scripts/run_clickthrough.py` serves the form and clarification endpoints;
@@ -383,3 +383,30 @@ server startup rebuilds the CSVs from the database. Repeated delivery of the
 same collection event ID is ignored. Use one prototype server per collection
 directory. The `output/` directory is gitignored; Start over clears browser
 progress but does not erase the collected CSVs or database.
+
+## Header navigation and returning after Change
+
+Completed defense names in the header open their Confirm Selections page. The
+Final Review item becomes available once all required questions are answered.
+When viewing a previous section during an unfinished review, Return to current
+question opens the furthest validated pending question. Future sections stay
+unavailable. This also works after reloading the tab.
+
+Change followed by Next saves the answer. If the question path stays the same,
+show that defense’s confirmation immediately; the header can return to Final
+Review when the remaining recorded answers remain valid. If the edit changes
+routing, show the applicable screens and require new answers before enabling
+Final Review. Navigation cannot silently save an unsaved draft or fabricate
+answers. Header navigation itself adds no response events.
+
+## Inactivity and finalized blanks
+
+After more than 24 hours without user activity, the browser clears the review,
+drafts, edit cache, and clarification chat. The server finalizes the research
+record, preserving its original version and submitted answers. Unanswered fields
+become NA program calculations, not user answers. No and Unknown remain distinct
+from NA. Expired sessions cannot be reopened; a new review receives a new session
+ID. No new empty record is repeatedly created while the expired tab remains open.
+
+Server startup and periodic sweeps enforce expiry even if the browser was closed.
+Older records without activity metadata retain their historical contents.

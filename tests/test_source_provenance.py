@@ -18,10 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_v3_is_the_current_source_and_matches_the_download():
     source = ROOT / CONTENT['source']
-    assert source.name == '2026.11.14 Affirmative-Defense-Scripts.docx'
+    assert source.name == '2026.12.14 Affirmative-Defense-Scripts.docx'
     assert CONTENT['source'] == SOURCE_FORMATTING['source']
     assert CONTENT['sol_source'] == SOURCE_FORMATTING['sol_source']
-    assert '2026.11.15' in CONTENT['sol_source']
+    assert '2026.12.14' in CONTENT['sol_source']
     assert hashlib.sha256(source.read_bytes()).hexdigest() == SOURCE_FORMATTING['source_sha256']
     module = runpy.run_path(str(ROOT / 'scripts/extract_script_formatting.py'))
     assert module['extract_prototype_formatting']() == SOURCE_FORMATTING
@@ -40,7 +40,7 @@ def test_written_contract_information_is_a_required_separate_screen(creditor, ch
     current = advance_updated(current, choice)
     assert current.current == 'sol_written'
     page = current.page()
-    assert page['title'] == 'Statute of Limitations defense for oral contracts'
+    assert page['title'] == 'Do you want to raise a Statute of Limitations defense for oral contracts?'
     assert page['input_type'] == 'choice'
     assert len(page['body_blocks']) == 4
     assert page['body_blocks'][0]['text'].startswith('The “Statute of Limitations” defense for oral contracts does not apply')
@@ -65,10 +65,10 @@ def test_v3_oral_contract_guidance_keeps_all_three_paragraphs():
 
 def test_v3_payment_question_names_the_plaintiff_and_fixes_the_main_guidance():
     current = review(intake(payment='missing'))
-    assert current.page()['body'] == ['Was your last payment to Example Bank after 2025-09-20?']
+    assert current.page()['body'] == ['Was your last payment to Example Bank after September 20, 2025?']
     current = advance_updated(current, 'no')
     text = ' '.join(current.page()['body'])
-    assert 'was on or before 2025-09-20' in text
+    assert 'was on or before September 20, 2025' in text
     assert 'was filed on or before' not in text
     details = {row['node_id']: row['value'] for row in current.case_details()}
     assert details['guided_filing_date'] == 'September 20, 2026'

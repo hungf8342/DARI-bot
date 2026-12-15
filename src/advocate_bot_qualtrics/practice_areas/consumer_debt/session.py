@@ -95,7 +95,7 @@ def apply_interactive_branch(
                 "defense": defense, "reason": definition.question, "retry_node": node_id,
             }
         for checkbox in definition.selection_checkboxes if branch_id in {"yes", "no"} else []:
-            selection = "include" if branch_id == "yes" else "exclude"
+            selection = "include" if branch_id == checkbox.include_on else "exclude"
             session.checkbox_selections.setdefault(checkbox.defense_id, {})[checkbox.checkbox_id] = selection
             if checkbox.checkbox_id == "main":
                 session.defense_selections[checkbox.defense_id] = selection

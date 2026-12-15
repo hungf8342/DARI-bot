@@ -28,12 +28,9 @@ Activation is optional for interactive human terminals. On Windows, use
 - `base_tree.yaml` is still the shared base tree. Guided content/layout
   overlays, additional nodes, and answer bindings depend on its node IDs. Keep it and its source
   documents; do not prune nodes merely because the interface skips them.
-- Current defense wording/formatting follows the accepted tracked changes in the
-  November 14 source for defenses 8–21; defenses 1–5 follow November 15 v3;
-  shared steps, Identity Theft, and Wrong Party follow November 15 v4.
-  Preliminary fields follow October 30. Read
-  `docs/source-material/2026-11.14/README.md` for retained routing choices and
-  `docs/source-material/2026-11-15/README.md` for current source/routing details.
+- Defense wording, formatting, and interface behavior follow the December 14 Word
+  sources. Preliminary fields still follow the December 13 document. Read
+  `docs/source-material/2026-12-14/README.md` for the current source and routing notes. Preserve older sources as historical records.
 - Screening rules belong in `affirmative_defenses.py`; page traversal and edits
   belong in `workflow.py`; text substitution lives in `rendering.py`.
 - Document extraction, autonomous traversal, account sign-in, and cross-device
@@ -50,13 +47,21 @@ Activation is optional for interactive human terminals. On Windows, use
   select sibling reasons automatically. Changes retain independent answers and
   invalidate affected results; independently selected parents survive removal of
   their last selected child.
-- Separate Identity Theft and Wrong Party choices remain independent recorded
-  answers; any Yes selects their shared physical checkbox. V4 Wrong Party ends
-  immediately after Yes on the Identity Theft path; No proceeds to recognition.
+- Offer one Identity Theft checkbox choice if the user reports stolen-card
+  purchases or does not recognize the account. Yes ends the defense after its
+  clinic notice. No goes directly to confirmation.
+- Fraud reuses the report of suspected identity theft independently of the
+  Identity Theft checkbox. A report of false or incomplete information remains
+  available to Common Counts Only even if the user declines the Fraud checkbox.
+- Wrong Party ends immediately after Yes on its Identity Theft path. No proceeds
+  to recognition. Choices within Wrong Party share its one physical checkbox.
 - Normal mode collects through `research_collection.py`: SQLite is authoritative,
   with session, defense, and longitudinal response CSV exports. Use one server
   process per collection directory. Preserve historical research records.
 - Debug mode disables collection and keeps separate browser progress.
+- Header navigation may revisit completed summaries or the pending question, but
+  must never skip unanswered questions. After 24 idle hours, clear browser working
+  memory and finalize research blanks as NA without rewriting historical answers.
 
 ## Clarification chat
 

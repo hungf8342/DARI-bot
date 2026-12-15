@@ -221,13 +221,15 @@ function resolveRequest(request, response, ok=true) {request.resolve({ok,json:as
   });
   for(let i=0;i<8;i++) await Promise.resolve();
   assert.equal(requests.at(-1).path,'/api/state');
-  assert.equal(requests.at(-1).data.history.length,1);
+  assert.equal(requests.at(-1).data.history.length,3);
+  assert.equal(requests.at(-1).data.cursor,1);
   resolveRequest(requests.at(-1),{node_id:'laches',input_type:'choice'});
   await workflow;
   assert.equal(run('cursor'),1);assert.equal(run('page.node_id'),'laches');
   textInput=null;answer='yes';
   const next=node('answer-form').listeners.submit({preventDefault() {}});
-  assert.equal(requests.at(-1).data.history.length,2);
+  assert.equal(requests.at(-1).data.history.length,3);
+  assert.equal(requests.at(-1).data.cursor,2);
   resolveRequest(requests.at(-1),{node_id:'laches_statements',input_type:'choice'});
   await next;
   assert.equal(run('cursor'),2);assert.equal(run('backIndex()'),1);

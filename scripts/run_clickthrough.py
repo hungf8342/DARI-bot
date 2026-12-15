@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+from contextlib import asynccontextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -20,8 +22,9 @@ from advocate_bot_qualtrics.llm.chat_structured import submit_chat_turn
 from advocate_bot_qualtrics.practice_areas.consumer_debt.workflow import (
     GuidedAdvanceRequest, GuidedEditRequest, GuidedRequest, ClickthroughReview,
     advance_review, edit_review,
+    recorded_progress, edit_landing_index, navigation_state,
 )
-from advocate_bot_qualtrics.practice_areas.consumer_debt.research_collection import CollectionContext, ResearchCollection
+from advocate_bot_qualtrics.practice_areas.consumer_debt.research_collection import CollectionContext, ResearchCollection, SessionExpiredError
 from advocate_bot_qualtrics.practice_areas.consumer_debt.debug_navigation import jump_to_section
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +45,11 @@ class HelpRequest(GuidedRequest):
 
 class StateRequest(GuidedRequest):
     session_id: UUID | None = None
+    cursor: int | None = Field(default=None, ge=0, le=400)
+
+
+class NavigateRequest(StateRequest):
+    target: str = Field(min_length=1, max_length=100)
 
 
 class AdvanceRequest(GuidedAdvanceRequest):
@@ -66,8 +74,24 @@ class EndRequest(BaseModel):
 def create_app(complaint_fields: dict | None = None, *, collection_dir: Path | None = None, debug: bool = False) -> FastAPI:
     defaults = dict(complaint_fields or {})
     ClickthroughReview(defaults)  # Fail early on an invalid example input.
-    app = FastAPI(title="Debt case guide · Guided defense prototype", docs_url=None, redoc_url=None)
     collection = None if debug else ResearchCollection(collection_dir or ROOT / "output/clickthrough")
+    @asynccontextmanager
+    async def lifespan(app):
+        async def sweep():
+            while True:
+                await asyncio.sleep(60)
+                if collection is not None:
+                    await asyncio.to_thread(collection.expire_idle)
+        task = asyncio.create_task(sweep())
+        try:
+            yield
+        finally:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+    app = FastAPI(title="Debt case guide · Guided defense prototype", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.collection = collection
     app.mount("/assets", StaticFiles(directory=ASSETS), name="assets")
 
@@ -94,8 +118,9 @@ def create_app(complaint_fields: dict | None = None, *, collection_dir: Path | N
             html = html.replace("<body>", '<body data-debug-mode="true">')
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
-    def page_for(current):
+    def page_for(current, frontier=None):
         page = current.page()
+        page['navigation'] = navigation_state(frontier or current, len(current.history))
         if debug and page["input_type"] == "complete":
             page["title"] = "Debug run complete"
             page["body"] = ["Sections skipped using header links were not reviewed. Click a header to inspect another section."]
@@ -103,10 +128,41 @@ def create_app(complaint_fields: dict | None = None, *, collection_dir: Path | N
 
     @app.post("/api/state")
     def state(request: StateRequest):
-        page = page_for(review(request))
+        frontier = review(request)
+        cursor = len(request.history) if request.cursor is None else request.cursor
+        if cursor > len(request.history):
+            raise HTTPException(status_code=422, detail='Choose an existing position in the review.')
+        current = frontier if cursor == len(request.history) else review(request.model_copy(update={'history': request.history[:cursor]}))
         if request.session_id and collection is not None:
-            collection.start(request.session_id)
-        return page
+            try:
+                collection.visit(request.session_id, current)
+            except SessionExpiredError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return page_for(current, frontier)
+
+    @app.post('/api/navigate')
+    def navigate(request: NavigateRequest):
+        frontier = review(request)
+        targets = navigation_state(frontier, 0)['targets']
+        if request.target not in targets:
+            raise HTTPException(status_code=422, detail='Complete the required questions before visiting that section.')
+        cursor = targets[request.target]
+        current = frontier if cursor == len(request.history) else review(request.model_copy(update={'history': request.history[:cursor]}))
+        if request.session_id and collection is not None:
+            try:
+                collection.visit(request.session_id, current)
+            except SessionExpiredError as exc:
+                raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {'cursor': cursor, 'page': page_for(current, frontier)}
+
+    @app.post('/api/collection/activity')
+    def activity(request: EndRequest):
+        if collection is None:
+            return {'saved': False, 'debug_mode': True}
+        if not collection.start(request.session_id):
+            collection.refresh()
+            raise HTTPException(status_code=409, detail='This review expired after 24 hours without activity. Start a new review.')
+        return {'saved': True}
 
     @app.post("/api/collection/end")
     def end_session(request: EndRequest):
@@ -118,11 +174,15 @@ def create_app(complaint_fields: dict | None = None, *, collection_dir: Path | N
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"saved": True}
 
-    def workflow_result(current: ClickthroughReview):
-        return {"history": [a.model_dump(mode="json") for a in current.history],
-                "revision": current.revision.model_dump(mode="json") if current.revision else None,
-                "debug_section": current.debug_section,
-                "page": page_for(current)}
+    def workflow_result(current: ClickthroughReview, cursor=None):
+        frontier = recorded_progress(current)
+        cursor = len(current.history) if cursor is None else cursor
+        active = ClickthroughReview(defaults, debug_section=current.debug_section).replay(frontier.history[:cursor])
+        active.revision = frontier.revision
+        return {"history": [a.model_dump(mode="json") for a in frontier.history],
+                "revision": frontier.revision.model_dump(mode="json") if frontier.revision else None,
+                "debug_section": frontier.debug_section, 'cursor': cursor,
+                "page": page_for(active, frontier)}
 
     @app.post("/api/edit")
     def edit(request: EditRequest):
@@ -131,7 +191,9 @@ def create_app(complaint_fields: dict | None = None, *, collection_dir: Path | N
             current = edit_review(defaults, request)
             if request.collection and collection is not None:
                 collection.record(request.collection, current, request.history[request.edit_index].node_id, request.value)
-            return workflow_result(current)
+            return workflow_result(current, edit_landing_index(request, current))
+        except SessionExpiredError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -142,7 +204,9 @@ def create_app(complaint_fields: dict | None = None, *, collection_dir: Path | N
             current = advance_review(defaults, request)
             if request.collection and collection is not None:
                 collection.record(request.collection, current, previous.current, request.value)
-            return workflow_result(current)
+            return workflow_result(current, min(len(request.history) + 1, len(current.history)))
+        except SessionExpiredError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

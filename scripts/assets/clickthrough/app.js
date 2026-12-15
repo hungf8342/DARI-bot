@@ -1,13 +1,15 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const debugMode = document.body?.dataset?.debugMode === 'true';
-const storageKey = 'debt-case-guide:guided-defenses:2026-11-14:all-21-shared-identity-wrong-party-2026-11-15-v4' + (debugMode ? ':debug' : '');
+const storageKey = 'debt-case-guide:guided-defenses:2026-12-13:all-21:interface-v3' + (debugMode ? ':debug' : '');
 let debugSection = null;
 let history = [], cursor = 0, page = null, revision = null, editMode = false, busy = false, chatBusy = false, chatKey = '', chatController = null;
 const drafts = new Map(), conversations = new Map();
 let generation = 0;
 let responseGeneration = 0, responseController = null, responseTimer = null, responsePending = false, responseFailed = false;
 let sessionId = crypto.randomUUID(), displayedAt = new Date().toISOString(), checkedAt = null;
+const idleMilliseconds=24*60*60*1000;
+let lastActivityAt=Date.now(), lastActivityPing=0, resettingIdle=false, sessionDormant=false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -21,7 +23,34 @@ function dateLabel(value) {
 }
 function friendly(text) { return String(text ?? '').replace(/\b\d{4}-\d{2}-\d{2}\b/g, (value) => dateLabel(value)); }
 function prefixKey() { return JSON.stringify(history.slice(0, cursor)); }
-function save() { try { sessionStorage.setItem(storageKey, JSON.stringify({history, cursor, revision, editMode, sessionId, debugSection})); } catch (_) {} }
+function save() { try { sessionStorage.setItem(storageKey, JSON.stringify({history, cursor, revision, editMode, sessionId, debugSection,lastActivityAt,sessionDormant})); } catch (_) {} }
+function idleExpired() {return !sessionDormant&&Date.now()-lastActivityAt>idleMilliseconds;}
+async function expireWorkingReview() {
+  if(resettingIdle)return;
+  resettingIdle=true;generation++;const oldSession=sessionId;
+  clearAnswerResponse();chatController?.abort();closeChat(false);
+  chatKey='';chatBusy=false;$('chat-messages').replaceChildren();$('chat-input').value='';
+  $('case-dialog').close();$('case-fields').replaceChildren();$('approved-text').replaceChildren();
+  $('checkbox-dialog').close();$('checkbox-choices').replaceChildren();
+  $('body').replaceChildren();$('visual').replaceChildren();$('answer-control').replaceChildren();
+  $('question').textContent='Your review has expired';$('why').textContent='';$('chat-context').textContent='';
+  history=[];cursor=0;revision=null;page=null;editMode=false;debugSection=null;
+  drafts.clear();conversations.clear();sessionId=crypto.randomUUID();sessionDormant=true;
+  lastActivityAt=Date.now();checkedAt=null;save();
+  if(!debugMode)try {await fetch('/api/collection/activity',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:oldSession})});}catch(_){}
+  resettingIdle=false;await load([],0,false);
+  setError(debugMode?'Your debug review ended after 24 hours without activity. Start a new debug review to continue.':'Your previous review ended after 24 hours without activity. Its research record was kept. Start a new review to continue.');
+}
+function noteActivity() {
+  if(idleExpired()){void expireWorkingReview();return false;}
+  lastActivityAt=Date.now();save();
+  if(!debugMode&&!sessionDormant&&lastActivityAt-lastActivityPing>=60000) {
+    lastActivityPing=lastActivityAt;
+    fetch('/api/collection/activity',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sessionId})})
+      .then(response=>{if(response.status===409)void expireWorkingReview();}).catch(()=>{});
+  }
+  return true;
+}
 function setError(message) { $('form-error').textContent = message; $('form-error').hidden = !message; }
 function setBusy(value) {
   busy = value;
@@ -29,11 +58,21 @@ function setBusy(value) {
   $('next').disabled = value || responsePending || responseFailed || !hasAnswer();
   $('restart').disabled = value;
   for(const button of document.querySelectorAll('.debug-section-button')) button.disabled=value;
+  if(page)renderNavigation();
 }
 async function request(path, data, signal) {
+  if(!resettingIdle&&idleExpired()){await expireWorkingReview();throw new Error('Your previous review expired. Start a new review.');}
+  if(sessionDormant&&['/api/advance','/api/edit'].includes(path)) {
+    if(!debugMode) {
+      const activity=await fetch('/api/collection/activity',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sessionId})});
+      if(!activity.ok)throw new Error('The new review could not connect. Please try again.');
+    }
+    sessionDormant=false;lastActivityAt=Date.now();save();
+  }
   if(debugMode && path!=='/api/collection/end') data={...data,debug_section:debugSection};
   const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal});
   const result = await response.json();
+  if(response.status===409){await expireWorkingReview();throw new Error(result.detail);}
   if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Please check the answer and try again.');
   return result;
 }
@@ -41,7 +80,7 @@ async function load(nextHistory = history, nextCursor = cursor, focus = true) {
   const currentGeneration = ++generation;
   setBusy(true); setError('');
   try {
-    const result = await request('/api/state', {history:nextHistory.slice(0, nextCursor), revision, session_id:debugMode?null:sessionId});
+    const result = await request('/api/state', {history:nextHistory,cursor:nextCursor, revision, session_id:debugMode||sessionDormant?null:sessionId});
     if (currentGeneration !== generation) return;
     history = nextHistory; cursor = nextCursor; page = result; save(); render(focus);
   } catch (error) {
@@ -195,15 +234,30 @@ function renderVisual() {
 function editButton(index, label) {
   const button=element('button','text-button','Change');button.type='button';button.setAttribute('aria-label',`Change ${label}`);button.onclick=()=>goto(index,true);return button;
 }
+function checkboxEditButton(item) {
+  const choices = [...(item.choice_reasons || []), ...(item.write_in_reasons || [])];
+  if(choices.length<=1) {
+    const index=choices[0]?.edit_index ?? item.edit_index;
+    return index==null?null:editButton(index,item.label);
+  }
+  const button=editButton(null,item.label);
+  button.onclick=()=>{
+    $('checkbox-title').textContent=friendly(item.label);
+    $('checkbox-choices').replaceChildren(detailsRows(choices));
+    $('checkbox-dialog').showModal();
+  };
+  return button;
+}
 function summaryTable(group) {
   const table=element('section','selection-table'); table.setAttribute('aria-label',`${group.section} checkbox selections`);table.append(element('h2','',`Attachment 4 · ${group.section}`));
   for(const item of group.rows) {
     const row=element('div','selection-row'); const mark=element('span',`selection-mark${item.checked?' checked':''}`,item.checked?'✓':'');mark.setAttribute('aria-hidden','true');
+    if(item.depth) row.dataset.depth = item.depth;
     const content=element('div','selection-main');content.append(element('strong','',item.label),element('small','',item.detail),element('span',`selection-status${item.checked?' selected':''}`,item.status));row.append(mark,content);
     if(item.previous_status) content.append(element('small','selection-change',`Previously: ${item.previous_status}`));
-    if(item.write_in_reasons?.length) content.append(detailsRows(item.write_in_reasons));
-    if(item.choice_reasons?.length) content.append(detailsRows(item.choice_reasons));
-    if(item.edit_index!==null && !item.write_in_reasons?.length) row.append(editButton(item.edit_index,item.label)); table.append(row);
+    const change=checkboxEditButton(item);
+    if(change)row.append(change);
+    table.append(row);
   }
   return table;
 }
@@ -217,7 +271,7 @@ function answerReview() {
   details.append(element('summary','',page.input_type==='complete'?'Review the answers used for these defenses':'Review the answers used in this section'));
   const answers=page.review_answers || [];
   if(answers.length) details.append(detailsRows(answers));
-  else { const empty=element('div');empty.append(element('p','quiet','No preliminary fields determine whether this checkbox is offered. Your choice is shown above.'));details.append(empty); }
+  else { const empty=element('div');empty.append(element('p','quiet','No factual answers to review for this section.'));details.append(empty); }
   return details;
 }
 function render(focus=true) {
@@ -227,13 +281,25 @@ function render(focus=true) {
   $('section-count').textContent=`${String(page.section_number).padStart(2,'0')} / ${String(page.section_count).padStart(2,'0')}`;
   $('body').replaceChildren(...scriptNodes(
     page.body.filter(text=>text!==page.confirmation_reminder),
-    (page.body_blocks||[]).filter(block=>block.text!==page.confirmation_reminder)));
+    (page.body_blocks||[]).filter(block=>block.type!=='paragraph'||block.text!==page.confirmation_reminder)));
   $('revision-notice').textContent=page.revision_notice||'';
   $('revision-notice').hidden=!page.revision_notice;
   $('why').textContent=friendly(page.why);$('aside-title').textContent=page.stage===2?'Your choices, in one place':'Why we ask';
   $('back').disabled=backIndex()<0;
-  for(const li of document.querySelectorAll('[data-stage]')) { const stage=Number(li.dataset.stage);li.classList.toggle('active',stage===page.progress_stage);li.classList.toggle('done',!debugMode&&stage<page.progress_stage);if(stage===page.progress_stage)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');li.querySelector('.step-number').textContent=!debugMode&&stage<page.progress_stage?'✓':String(stage+1); }
+  for(const li of document.querySelectorAll('[data-stage]')) {
+    const stage=Number(li.dataset.stage), active=stage===page.progress_stage;
+    const navigation=page.navigation;
+    const target=navigation?.targets?.[li.dataset.section];
+    const done=!debugMode&&(navigation
+      ? target!==undefined&&target<navigation.frontier_index
+      : stage<page.progress_stage);
+    li.classList.toggle('active',active);
+    li.classList.toggle('done',done);
+    if(active)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+    li.querySelector('.step-number').textContent=done?'✓':String(stage+1);
+  }
   document.querySelector('.progress li.active')?.scrollIntoView({block:'nearest',inline:'center'});
+  renderNavigation();
   renderVisual();inputControls();updateAnswerResponse();$('case-fields').replaceChildren(detailsRows());
   $('next-label').textContent=page.next_label;$('next').hidden=page.input_type==='complete';
   $('step-note').textContent=['choice','date','text','currency'].includes(page.input_type)?'One question at a time':'';
@@ -250,7 +316,34 @@ function backIndex() {
 }
 async function goto(index,asEdit=false) {
   if(busy || index<0 || index>history.length) return;
-  rememberDraft();clearAnswerResponse();editMode=asEdit;$('case-dialog').close();closeChat(false);await load(history,index);
+  rememberDraft();clearAnswerResponse();editMode=asEdit;$('case-dialog').close();$('checkbox-dialog').close();closeChat(false);await load(history,index);
+}
+function renderNavigation() {
+  const targets=page.navigation?.targets||{};
+  for(const item of document.querySelectorAll('[data-section]')) {
+    const key=item.dataset.section, button=item.querySelector('button');
+    if(!button)continue;
+    const pending=key===page.navigation?.frontier_section;
+    item.classList.toggle('pending',pending);
+    if(pending)button.setAttribute('aria-label',`${button.lastElementChild?.textContent || key} (current question)`);
+    else button.removeAttribute('aria-label');
+    if(key==='current')item.hidden=!page.navigation?.show_current;
+    button.disabled=busy||(!debugMode&&targets[key]===undefined)||(debugMode&&['final_review','current'].includes(key)&&targets[key]===undefined);
+  }
+}
+async function navigateSection(target) {
+  if(busy)return;
+  const old=history[cursor];
+  if(old&&old.node_id===page.node_id&&hasAnswer()&&selectedValue()!==old.value) {
+    setError('Choose Next to save your changed answer before leaving this page.');return;
+  }
+  rememberDraft();clearAnswerResponse();setBusy(true);setError('');closeChat(false);
+  const currentGeneration=++generation;
+  try {
+    const result=await request('/api/navigate',{history,revision,target,session_id:debugMode||sessionDormant?null:sessionId});
+    if(currentGeneration!==generation)return;
+    cursor=result.cursor;page=result.page;editMode=false;save();render();
+  } catch(error) {if(currentGeneration===generation){setBusy(false);renderNavigation();setError(error.message);}}
 }
 async function updateWorkflow(path,data) {
   const currentGeneration=++generation;
@@ -261,10 +354,10 @@ async function updateWorkflow(path,data) {
     if(currentGeneration!==generation)return;
     history=result.history;revision=result.revision;debugSection=result.debug_section||null;
     // Retained answers prefill required screens; visit each screen on the new path.
-    const nextIndex=path==='/api/edit'?data.edit_index+1:path==='/api/advance'?data.history.length+1:history.length;
+    const nextIndex=result.cursor??(path==='/api/edit'?data.edit_index+1:path==='/api/advance'?data.history.length+1:history.length);
     cursor=Math.min(nextIndex,history.length);
     page=cursor<history.length
-      ?await request('/api/state',{history:history.slice(0,cursor),revision,session_id:debugMode?null:sessionId})
+      ?await request('/api/state',{history,cursor,revision,session_id:debugMode||sessionDormant?null:sessionId})
       :result.page;
     if(currentGeneration!==generation)return;
     editMode=false;
@@ -293,6 +386,11 @@ $('answer-form').addEventListener('submit',async event=>{
 });
 $('view-details').onclick=()=>{if(page)$('case-dialog').showModal();};
 $('close-details').onclick=()=>$('case-dialog').close();
+$('close-checkbox').onclick=()=>$('checkbox-dialog').close();
+$('checkbox-dialog').addEventListener('close',()=>{
+  $('checkbox-title').textContent='';
+  $('checkbox-choices').replaceChildren();
+});
 $('restart').onclick=()=>$('restart-dialog').showModal();
 $('cancel-restart').onclick=()=>$('restart-dialog').close();
 $('confirm-restart').onclick=async()=>{
@@ -301,7 +399,7 @@ $('confirm-restart').onclick=async()=>{
   try { if(!debugMode) await request('/api/collection/end',{session_id:sessionId}); }
   catch(error) { $('restart-dialog').close();setBusy(false);setError(error.message);return; }
   $('restart-dialog').close();$('case-dialog').close();closeChat(false);drafts.clear();conversations.clear();revision=null;editMode=false;
-  sessionId=crypto.randomUUID();history=[];cursor=0;debugSection=null;save();load([],0);
+  sessionId=crypto.randomUUID();history=[];cursor=0;debugSection=null;sessionDormant=false;lastActivityAt=Date.now();save();load([],0);
 };
 function chatMessage(role,text,kind='') { const bubble=element('div',`message ${role}${kind?' '+kind:''}`,text);$('chat-messages').append(bubble);$('chat-messages').scrollTop=$('chat-messages').scrollHeight;return bubble; }
 function renderChat() { $('chat-messages').replaceChildren();chatMessage('assistant','What would you like to clarify about this page?');for(const msg of conversations.get(chatKey)||[])chatMessage(msg.role,msg.content); }
@@ -322,15 +420,20 @@ $('chat-form').addEventListener('submit',async event=>{
   finally {if(chatKey===key){chatBusy=false;$('chat-send').disabled=false;$('chat-input').focus();}}
 });
 window.addEventListener('pagehide',()=>{
-  if(!debugMode) navigator.sendBeacon('/api/collection/end',new Blob([JSON.stringify({session_id:sessionId})],{type:'application/json'}));
+  if(!debugMode&&!sessionDormant) navigator.sendBeacon('/api/collection/end',new Blob([JSON.stringify({session_id:sessionId})],{type:'application/json'}));
 });
-window.addEventListener('pageshow',event=>{if(event.persisted)load(history,cursor,false);});
+window.addEventListener('pageshow',event=>{if(idleExpired())void expireWorkingReview();else if(event.persisted)load(history,cursor,false);});
+for(const event of ['pointerdown','keydown','input','change','scroll'])document.addEventListener(event,e=>{if(!noteActivity()){e.preventDefault();e.stopPropagation();}},true);
+document.addEventListener('visibilitychange',()=>{if(idleExpired())void expireWorkingReview();});
+if(typeof setInterval==='function')setInterval(()=>{if(idleExpired())void expireWorkingReview();},60000);
 try {
   const saved=JSON.parse(sessionStorage.getItem(storageKey));
   if(saved&&Array.isArray(saved.history)&&Number.isInteger(saved.cursor)&&saved.cursor>=0&&saved.cursor<=saved.history.length) {
     history=saved.history;cursor=saved.cursor;revision=saved.revision||null;editMode=!!saved.editMode;
     if(debugMode)debugSection=saved.debugSection||null;
     if(typeof saved.sessionId==='string')sessionId=saved.sessionId;
+    if(typeof saved.lastActivityAt==='number')lastActivityAt=saved.lastActivityAt;
+    sessionDormant=!!saved.sessionDormant;
   } else if(debugMode) {
     const normal=JSON.parse(sessionStorage.getItem(storageKey.replace(/:debug$/,'')));
     if(normal&&Array.isArray(normal.history)) {
@@ -348,15 +451,15 @@ function jumpDebugSection(section) {
   $('case-dialog').close();
   updateWorkflow('/api/debug/jump',{history,cursor,revision,section,draft_value:draft});
 }
+for(const item of document.querySelectorAll('[data-section]')) {
+  const label=item.querySelector('span:last-child');
+  const button=element('button',debugMode?'debug-section-button':'section-nav-button');button.type='button';
+  button.setAttribute('aria-label',`Go to ${label.textContent}`);
+  button.append(...item.children);item.replaceChildren(button);
+  button.onclick=()=>debugMode&&!['final_review','current'].includes(item.dataset.section)?jumpDebugSection(item.dataset.section):navigateSection(item.dataset.section);
+}
 if(debugMode) {
   $('debug-banner').hidden=false;
   $('case-default-note').textContent='Debug jumps fill unanswered intake with example defaults. Use Change to adjust any case detail.';
-  for(const item of document.querySelectorAll('[data-section]')) {
-    const label=item.querySelector('span:last-child');
-    const button=element('button','debug-section-button');button.type='button';
-    button.setAttribute('aria-label',`Go to ${label.textContent}`);
-    button.append(...item.children);item.replaceChildren(button);
-    button.onclick=()=>jumpDebugSection(item.dataset.section);
-  }
 }
-load(history,cursor,false);
+if(idleExpired())void expireWorkingReview();else load(history,cursor,false);

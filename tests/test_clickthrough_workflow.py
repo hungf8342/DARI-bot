@@ -572,9 +572,14 @@ def test_edit_api_round_trips_retained_answers_and_summary_changes(api):
     assert payload['page']['default_value'] == 'yes'
     assert client.post('/api/state', json={'history': payload['history'], 'revision': payload['revision']}).json() == payload['page']
     payload = client.post('/api/advance', json={'history': payload['history'], 'revision': payload['revision'], 'value': 'yes'}).json()
+    assert payload['page']['node_id'] == 'sol_checkboxes_first_third'
+    # Retained answers prefill required screens; the cursor visits them without
+    # discarding the validated tail needed for header navigation.
+    while payload['cursor'] < len(payload['history']):
+        payload['cursor'] += 1
+        payload['page'] = client.post('/api/state', json={k: payload[k] for k in ('history', 'revision', 'cursor')}).json()
     assert payload['page']['node_id'] == SUMMARY
     assert payload['page']['changes'] == []
-    assert client.post('/api/state', json={'history': payload['history'], 'revision': payload['revision']}).json() == payload['page']
     payload = client.post('/api/advance', json={'history': payload['history'], 'revision': payload['revision'], 'value': 'continue'}).json()
     assert payload['page']['node_id'] == 'ambiguity_decision'
 
@@ -589,6 +594,8 @@ def default_answer(current):
     if current.current in CONTINUE_PAGES:
         return 'continue'
     node = TREE.node(current.current)
+    if any(box.include_on == 'no' for box in node.selection_checkboxes):
+        return 'yes'
     if node.kind == 'input':
         return 'English' if current.current == 'language_primary' else 'I do not recall'
     return 'no'
@@ -871,12 +878,12 @@ def test_laches_any_yes_all_no_and_uncertainty_paths(values):
         assert 'laches' not in current.session.checkbox_selections
     else:
         assert current.current == 'laches_finish'
-        current = advance_updated(current, 'continue')
+        current = advance_updated(current, 'no')
         assert current.current == LACHES_SUMMARY
-        assert current.session.defense_results['laches']['status'] == 'finished'
+        assert current.session.checkbox_selections['laches']['main'] == 'exclude'
         assert all(row['value'] == 'No' for row in current.page()['review_answers'])
         assert len(current.page()['review_answers']) == 3
-        assert 'laches' not in current.session.checkbox_selections
+        assert current.page()['rows'][0]['status'] == 'Not selected'
 
 
 def test_laches_clarifies_only_the_unresolved_fact_and_then_requires_a_choice():
@@ -910,9 +917,9 @@ def test_laches_removed_choice_is_not_restored_after_another_completed_edit():
                                         ('laches_decision', 'yes'), (LACHES_SUMMARY, 'continue'))
     current = change(history, 'laches', 'no')
     assert current.current == 'laches_finish'
-    current = advance_updated(current, 'continue')
+    current = advance_updated(current, 'no')
     assert current.current == LACHES_SUMMARY
-    assert 'laches' not in current.session.checkbox_selections
+    assert current.session.checkbox_selections['laches']['main'] == 'exclude'
     current = advance_updated(current, 'continue')
     current = change(current.history, 'laches', 'yes', current.revision)
     assert current.current == 'laches_decision'

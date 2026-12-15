@@ -30,7 +30,7 @@ def test_uncertain_settlement_returns_to_first_question_before_any_contact(conso
     current = begin('failure_to_mitigate', consolidation=consolidation)
     current = step(current, 'unknown')
     assert current.page()['title'] == 'Ready to return to the pending question?'
-    assert 'declining a settlement offer' in ' '.join(current.page()['body'])
+    assert 'settlement offer' in ' '.join(current.page()['body'])
     current = step(current)
     assert current.current == 'mitigation_settlement_resolve'
     title = current.page()['title']
@@ -58,8 +58,8 @@ def test_mitigation_edit_reconciles_both_nested_choices_in_the_new_order(consoli
     for _ in range(10):
         if current.current == DEFENSES['failure_to_mitigate']['summary']:
             break
-        assert current.page()['input_type'] == 'continue'
-        current = step(current)
+        assert current.current == 'mitigation_first_no'
+        current = step(current, 'no')
     assert current.current == DEFENSES['failure_to_mitigate']['summary']
     choices = current.session.checkbox_selections['failure_to_mitigate']
     assert choices.get('first') != 'include'

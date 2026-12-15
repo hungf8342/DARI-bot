@@ -50,11 +50,9 @@ Run without `--debug` when collecting research results.
 
 ## Scope and data
 
-The guide includes all 21 defenses in Attachment 4 order. Defenses 1–5 follow
-the accepted November 15 v3 script; shared steps, Identity Theft, and Wrong Party
-follow v4. Defenses 8–21 retain November 14 wording and routing. Preliminary
-intake follows October 30, with explicit missing/unknown options for the original
-creditor. Explicit choices select checkboxes and their parents. Separate reasons
+The guide includes all 21 defenses in Attachment 4 order and the 18 preliminary
+fields from the December 13 Word documents. Missing and unknown remain separate.
+Explicit choices select checkboxes and their parents. Separate reasons
 for one checkbox remain editable; any Yes selects the physical box. Unknown
 answers remain distinct from No.
 
@@ -89,9 +87,8 @@ debug mode, data definitions, and browser-exit timing limitations.
 - `core/`: shared node/response schemas, tree validation, and error types.
 - `llm/` and `prompts/clickthrough_clarification.md`: optional clarification.
 - `docs/source-material/`: approved Word documents and source history. Current
-  defense wording comes from `2026-11.14/`, with defenses 1–5 from v3 and shared steps/Identity Theft/Wrong Party from v4
-  in `2026-11-15/`;
-  intake comes from `2026-10-30/`.
+  scripts and Interface Behavior come from `2026-12-14/`. Preliminary fields come
+  from `2026-12-13/`.
 
 The conversation-driven chatbot, Gradio interface, confidence scoring, and Excel
 export have been removed. Their pre-removal snapshot is Git commit `b7a72b0`.

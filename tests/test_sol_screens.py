@@ -28,11 +28,11 @@ def test_source_footnotes_supply_the_sol_screen_headings():
         current = advance_updated(current, value)
     assert 'NEW SCREEN: ' + current.page()['title'] in headings
     agreement = review(intake())
-    assert 'NEW SCREEN: ' + agreement.page()['title'].replace('2024-03-15','[LAST.PAYMENT.DATE]') in headings
+    assert 'NEW SCREEN: ' + agreement.page()['title'].replace('March 15, 2024','[LAST.PAYMENT.DATE]') in headings
     assert agreement.page()['body'][0].startswith('The complaint lists your last payment')
 
 
-@pytest.mark.parametrize('filing,cutoff', [('2026-09-20', '2025-09-20'), ('2024-02-29', '2023-02-28')])
+@pytest.mark.parametrize('filing,cutoff', [('2026-09-20', 'September 20, 2025'), ('2024-02-29', 'February 28, 2023')])
 @pytest.mark.parametrize('answer,offered,ack', [
     ('yes', False, 'You said your last payment was after'),
     ('no', True, 'You said your last payment was on or before'),
@@ -119,7 +119,7 @@ def test_missing_filing_date_never_displays_an_unknown_cutoff():
     current = advance_updated(current, 'continue')
     assert current.current == 'guided_filing_date'
     current = advance_updated(current, '2024-02-29')
-    assert current.page()['title'] == 'Was your last payment after 2023-02-28?'
+    assert current.page()['title'] == 'Was your last payment after February 28, 2023?'
 
 
 def test_editing_timing_reopens_main_and_declining_it_removes_old_nested_choices():
@@ -140,7 +140,7 @@ def test_debug_api_uses_v2_cutoff_and_shared_return_without_collecting(tmp_path)
     client = TestClient(module['create_app'](debug=True, collection_dir=tmp_path / 'research'))
     history = intake(payment='missing')
     state = client.post('/api/state', json={'history': [a.model_dump() for a in history]}).json()
-    assert state['title'] == 'Was your last payment after 2025-09-20?'
+    assert state['title'] == 'Was your last payment after September 20, 2025?'
     result = client.post('/api/advance', json={'history': [a.model_dump() for a in history], 'value': 'no'})
     assert result.status_code == 200
     assert result.json()['page']['title'] == 'Do you want to raise a Statute of Limitations defense?'
@@ -181,7 +181,7 @@ def test_revisiting_complaint_disagreement_always_asks_personal_timing(previous_
     agreed = change(history, 'sol_payment_estimate_agree', 'yes')
     current = change(agreed.history, 'sol_payment_estimate_agree', agreement, revision=agreed.revision)
     assert current.current == 'sol_payment_age'
-    assert current.page()['title'] == 'Was your last payment after 2025-09-20?'
+    assert current.page()['title'] == 'Was your last payment after September 20, 2025?'
     assert current.page()['default_value'] == previous_timing
     assert 'sol_payment_age' not in current.session.defense_answers
     assert not current.session.checkbox_selections.get(DEFENSE)

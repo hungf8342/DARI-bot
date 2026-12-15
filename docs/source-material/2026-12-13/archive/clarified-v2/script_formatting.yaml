@@ -1,0 +1,3051 @@
+# Generated from the December 13 approved defense scripts.
+source: docs/source-material/2026-12-13/2026.12.13 Affirmative-Defense-Scripts.docx
+source_sha256: cc90c547ed5d946e366033983b6c72c737c512bf14e9e9ab235ff224cd667c20
+paragraphs:
+- text: Affirmative defense conversation scripts
+  source_index: 0
+- text: Defenses 1 through 21 of Attachment 4
+  source_index: 1
+- text: INSTRUCTIONS FOR REVIEWERS
+  source_index: 2
+- text: Use these scripts to review the exact wording users see and the conditions that control the conversation.
+    Each defense begins with its general explanation. The flow and each defense matches Attachment 4.
+  source_index: 3
+- text: Please review quoted wording, screening conditions, missing outcomes, and how well the defenses
+    match with Attachment 4. Ignore the footnotes. Use Track Changes for proposed edits and comments for
+    questions.
+  source_index: 4
+- text: 'Reading key: Quoted text is shown to the user. Bold directions are instructions for the chatbot
+    (see shared steps across all defenses in the section below). Bracketed text is filled with collected
+    information. User answers to most of the questions will be classified as Yes, No, or Not sure.'
+  source_index: 5
+- text: SHARED STEPS
+  source_index: 6
+- text: Record the user’s checkbox choice
+  source_index: 7
+- text: Record whether the user wants to check off the defense, not check it off, or isn’t sure.
+  source_index: 8
+  list_level: 0
+  list_format: bullet
+- text: Record parent selections automatically.
+  source_index: 9
+  list_level: 0
+  list_format: bullet
+- text: When the user selects a checkbox, automatically select every parent checkbox above it in the checkbox
+    structure.
+  source_index: 10
+  list_level: 1
+  list_format: bullet
+- text: Do not select sibling checkboxes.
+  source_index: 11
+  list_level: 1
+  list_format: bullet
+- text: Before confirming selections, update parent selections to reflect the user’s current choices.
+  source_index: 12
+  list_level: 1
+  list_format: bullet
+- text: Continue to the next applicable question if the answer is definitive, unless the script explicitly
+    directs otherwise. If the user isn’t sure, go to “Clarify an unresolved answer.”
+  source_index: 13
+  list_level: 0
+  list_format: bullet
+- text: Confirm selections
+  source_index: 15
+- text: Skip remaining questions for the defense.
+  source_index: 16
+  list_level: 0
+  list_format: bullet
+- text: On a new screen
+  source_index: 17
+  list_level: 0
+  list_format: bullet
+- text: 'If any checkboxes indicated:'
+  source_index: 18
+  list_level: 1
+  list_format: bullet
+- text: Based on your answers to this defense section, here are the checkboxes you’ve indicated you’d
+    like to check off. Raise your hand and ask clinic staff for help if you have further questions about
+    this defense.
+  source_index: 19
+  list_level: 2
+  list_format: bullet
+  quote_container: true
+- text: 'Display a visual summary of the selected main and nested checkboxes, using their ordinal numbers,
+    names, and descriptions (e.g. for SOL: First nested checkbox = “(1) California written contracts”,
+    Third nested checkbox = “(3) Delaware written contracts”).'
+  source_index: 20
+  list_level: 2
+  list_format: bullet
+- text: 'Display the reminder sentence provided after “Confirm selections.” If none is provided, use:'
+  source_index: 21
+  list_level: 2
+  list_format: bullet
+- text: When completing Attachment 4, make sure to check off the main ‘[DEFENSE NAME]’ checkbox.
+  source_index: 22
+  list_level: 3
+  list_format: bullet
+  quote_container: true
+- text: 'If no checkboxes indicated:'
+  source_index: 23
+  list_level: 1
+  list_format: bullet
+- text: Based on your answers to this defense section, you don’t want to check off the defense. Raise
+    your hand and ask clinic staff for help if you have further questions about this defense.
+  source_index: 24
+  list_level: 2
+  list_format: bullet
+  quote_container: true
+- text: 'Display a visual summary of the selected main and nested checkboxes, using their ordinal numbers,
+    names, and descriptions (e.g. for SOL: First nested checkbox = “(1) California written contracts”,
+    Third nested checkbox = “(3) Delaware written contracts”).'
+  source_index: 25
+  list_level: 2
+  list_format: bullet
+- text: Clarify an unresolved answer
+  source_index: 28
+- text: On a new screen
+  source_index: 29
+  screen_footnotes:
+  - '0'
+  list_level: 0
+  list_format: bullet
+- text: Ask a clarifying question with the “Ask a Question” button or speak with clinic staff before choosing
+    an answer. Then click the “Next” button to choose your answer.
+  source_index: 30
+  list_level: 1
+  list_format: bullet
+  quote_container: true
+- text: Use approved clarification material to answer the user’s questions. Keep an uncertain or unanswered
+    fact separate from No. If the script gives no outcome for the remaining uncertainty, leave the issue
+    unresolved and refer to clinic staff rather than inventing a conclusion.
+  source_index: 31
+  list_level: 0
+  list_format: bullet
+- text: When user clicks “Next,” return to the previous screen.
+  source_index: 32
+  list_level: 0
+  list_format: bullet
+- text: Finish this defense
+  source_index: 33
+- text: End the defense without offering further checkboxes.
+  source_index: 34
+  list_level: 0
+  list_format: bullet
+- text: DISPLAY REQUIREMENTS
+  source_index: 36
+- text: Bold text is for internal logic purposes only and is not visible to users.
+  source_index: 37
+  list_level: 0
+  list_format: bullet
+- text: When displayed calculated fields denoted by square brackets, use a user-friendly format. For dates,
+    for example, spell out the date fully (“November 13, 2019”).
+  source_index: 38
+  list_level: 0
+  list_format: bullet
+- text: New screens
+  source_index: 39
+  list_level: 0
+  list_format: bullet
+- text: New screens are denoted by footnotes. The header is the text following “NEW SCREEN:” and may involve
+    calculation for fields denoted in square brackets.
+  source_index: 40
+  list_level: 1
+  list_format: bullet
+- text: User-facing text is displayed in the most recent new screen
+  source_index: 41
+  list_level: 1
+  list_format: bullet
+- text: 'Required screens on Back/Change: Previously recorded answers may prefill a screen, but must not
+    cause it to be skipped if the screen is still on the new path.'
+  source_index: 42
+  list_level: 0
+  list_format: bullet
+- text: 'Paragraphs and lists: Preserve paragraph breaks, bullet points, numbered lists, and indentation
+    as written. These indicate text structure; they do not create screen breaks.'
+  source_index: 43
+  list_level: 0
+  list_format: bullet
+- text: CONTENTS
+  source_index: 45
+- text: Defenses 1 through 11
+  source_index: 46
+  internal: true
+- text: Defenses 12 through 21
+  source_index: 47
+  internal: true
+- text: 1 Statute of Limitations
+  source_index: 48
+  internal: true
+- text: 12 Unconscionable Contract
+  source_index: 49
+  internal: true
+- text: 2 Ambiguity
+  source_index: 50
+  internal: true
+- text: 13 Rescission
+  source_index: 51
+  internal: true
+- text: 3 Standing and Privity
+  source_index: 52
+  internal: true
+- text: 14 Lack of Consideration
+  source_index: 53
+  internal: true
+- text: 4 Failure to State a Cause of Action
+  source_index: 54
+  internal: true
+- text: 15 Accord and Satisfaction
+  source_index: 55
+  internal: true
+- text: 5 Mistake
+  source_index: 56
+  internal: true
+- text: 16 Excuse or Breach of Contract
+  source_index: 57
+  internal: true
+- text: 6 Identity Theft
+  source_index: 58
+  internal: true
+- text: 17 Capacity
+  source_index: 59
+  internal: true
+- text: 7 Wrong Party
+  source_index: 60
+  internal: true
+- text: 18 Waiver
+  source_index: 61
+  internal: true
+- text: 8 Laches
+  source_index: 62
+  internal: true
+- text: 19 Oral Modification
+  source_index: 63
+  internal: true
+- text: 9 Fraud Misrepresentation and Concealment
+  source_index: 64
+  internal: true
+- text: 20 Tender of Payment
+  source_index: 65
+  internal: true
+- text: 10 Failure to Mitigate
+  source_index: 66
+  internal: true
+- text: 21 Violation of Civil Code Section 1632 Regarding Language
+  source_index: 67
+  internal: true
+- text: 11 Common Counts Only
+  source_index: 68
+  internal: true
+- text: Overview
+  source_index: 72
+- text: Your Answer is the form you use to respond to the lawsuit. To finish your Answer, you will check
+    off what defenses apply to your lawsuit, using a form called Attachment 4.  This clickthrough tool
+    will help you decide whether to check off each defense or not.
+  source_index: 73
+- text: First, the tool will ask you to verify some details about your case. Then, it will ask additional
+    questions and guide you through the 21 defenses on Attachment 4 in order. Fill out each defense in
+    Attachment 4 as recorded in the clickthrough tool.
+  source_index: 75
+- text: 1 Statute of Limitations
+  source_index: 76
+- text: Attachment 4 Structure
+  source_index: 78
+  internal: true
+- text: Preliminary fields used
+  source_index: 79
+  internal: true
+- text: Additional info collected
+  source_index: 80
+  internal: true
+- text: Statute of Limitations
+  source_index: 81
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: California written contract
+  source_index: 82
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: California oral contract
+  source_index: 83
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Delaware written contract
+  source_index: 84
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: PLAINTIFF
+  source_index: 86
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: ORIGINAL.CREDITOR
+  source_index: 87
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: PLAINTIFF.TYPE
+  source_index: 88
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: LAST.PAYMENT.DATE
+  source_index: 89
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: COMPLAINT.DATE
+  source_index: 90
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: ORAL
+  source_index: 91
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: Whether the litigant agrees with the complaint’s payment date
+  source_index: 92
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: Whether their last payment was after the cutoff date
+  source_index: 93
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: General explanation (show to everyone)
+  source_index: 95
+  screen_footnotes:
+  - '1'
+- text: Statute of limitations is a rule that says if [PLAINTIFF] waits too long, they cannot sue you.
+    The maximum length of time they can wait varies depending on which state’s law applies. Statute of
+    limitations is a strong defense if it applies.
+  source_index: 96
+- text: Consider raising this defense in an answer if [PLAINTIFF] filed their complaint one year or more
+    after your last payment.
+  source_index: 97
+- text: If the plaintiff is a debt buyer, use the Debt buyer path. If the plaintiff is the original creditor,
+    use Original creditor timing. If the plaintiff type is unresolved, continue to “Clarify an unresolved
+    answer.”
+  source_index: 98
+- text: Debt buyer path (plaintiff type = debt buyer)
+  source_index: 99
+  screen_footnotes:
+  - '2'
+  - '3'
+- text: Debt buyers often sue on older accounts or may not have records of a last payment you made to
+    the original creditor.
+  source_index: 100
+- text: You are being sued by a debt buyer.
+  source_index: 101
+- text: People sued by debt buyers often check off the statute of limitations defense to preserve it.
+  source_index: 102
+- text: You can seek more information such as your account records to confirm your last payment date later
+    on in discovery.
+  source_index: 103
+- text: Record the user’s checkbox choice.
+  source_index: 104
+- text: Continue directly to “Checkbox guidance.”
+  source_index: 105
+- text: Original creditor timing (plaintiff type = original creditor)
+  source_index: 106
+  screen_footnotes:
+  - '4'
+- text: Use this step only if the plaintiff is the original creditor.
+  source_index: 107
+- text: 'If the complaint includes a last payment date:'
+  source_index: 108
+  screen_footnotes:
+  - '5'
+- text: 'Ask:'
+  source_index: 109
+- text: Do you agree that your last payment date was [LAST.PAYMENT.DATE]?
+  source_index: 110
+  screen_footnotes:
+  - '6'
+- text: The complaint lists your last payment as [LAST.PAYMENT.DATE], about [months between that payment
+    and filing] months before it was filed.
+  source_index: 111
+- text: 'If user agrees:'
+  source_index: 112
+- text: You agree with the complaint that your last payment was [months between that payment and filing]
+    months before the complaint was filed.
+  source_index: 113
+- text: Use the agreed last payment date to determine whether the payment was a year or more before filing,
+    or less than a year before filing. Continue to “Original creditor results.”
+  source_index: 114
+- text: 'If user disagrees:'
+  source_index: 115
+- text: Continue to “Ask about payment timing.”
+  source_index: 116
+- text: 'If user is not sure:'
+  source_index: 117
+- text: You’re not sure how much time passed between your last payment and [PLAINTIFF] filing a complaint.
+    If the complaint does not give the correct last payment date, your bank records, payment confirmations,
+    or account history may help you estimate when you last paid.
+  source_index: 118
+- text: Continue to “Ask about payment timing.”
+  source_index: 119
+- text: 'If the complaint does not include a last payment date:'
+  source_index: 120
+  screen_footnotes:
+  - '7'
+- text: The complaint did not appear to include the last payment date. If the complaint does not give
+    the correct last payment date, your bank records, payment confirmations, or account history may help
+    you estimate when you last paid.
+  source_index: 121
+- text: Continue to “Ask about payment timing.”
+  source_index: 122
+- text: Ask about payment timing
+  source_index: 123
+- text: 'Ask:'
+  source_index: 124
+- text: Was your last payment to [PLAINTIFF] after [COMPLAINT.DATE - 1 year]?
+  source_index: 125
+  screen_footnotes:
+  - '8'
+- text: 'If Yes:'
+  source_index: 126
+- text: You said your last payment was after [COMPLAINT.DATE - 1 year] .
+  source_index: 127
+- text: 'If No:'
+  source_index: 128
+- text: You said your last payment was on or before [COMPLAINT.DATE - 1 year].
+  source_index: 129
+- text: 'If Not sure:'
+  source_index: 130
+- text: You’re not sure whether your last payment was after [COMPLAINT.DATE - 1 year].
+  source_index: 131
+- text: Record the answer and continue to “Original creditor results.”
+  source_index: 132
+- text: Original creditor results
+  source_index: 133
+- text: 'If the last payment was less than a year before the complaint was filed:'
+  source_index: 134
+  screen_footnotes:
+  - '9'
+- text: This defense does not apply if you’re certain your last payment to [PLAINTIFF] was within a year
+    of [PLAINTIFF] filing the complaint.
+  source_index: 135
+- text: You said your last payment was after [COMPLAINT.DATE - 1 year]—within a year of [PLAINTIFF] filing
+    the complaint.
+  source_index: 136
+- text: People in this situation often skip this defense.
+  source_index: 137
+- text: Record the user’s checkbox choice.
+  source_index: 138
+- text: 'If the last payment was a year or more before filing OR the user is Not sure:'
+  source_index: 139
+  screen_footnotes:
+  - '10'
+  - '11'
+- text: This defense may apply if your last payment was a year or more before [PLAINTIFF] filed their
+    complaint.
+  source_index: 140
+- text: You said your last payment was on or before [COMPLAINT.DATE - 1 year]—a year or more before [PLAINTIFF]
+    filed their complaint — or that you’re not sure when your last payment was.
+  source_index: 141
+- text: People in this situation often raise this defense.
+  source_index: 142
+- text: Record the user’s checkbox choice.
+  source_index: 143
+- text: 'If user has checked the SOL checkbox:'
+  source_index: 144
+- text: Continue to “Checkbox guidance.”
+  source_index: 145
+- text: 'If user has not checked the SOL checkbox:'
+  source_index: 146
+- text: Confirm selections.
+  source_index: 147
+- text: Checkbox guidance
+  source_index: 148
+- text: 'First and third nested checkboxes — California written contracts and Delaware written contracts:'
+  source_index: 149
+- text: 'If user has checked the main SOL checkbox:'
+  source_index: 150
+  screen_footnotes:
+  - '12'
+- text: The statute of limitations periods differ depending on which state rule applies.
+  source_index: 151
+- text: People in this situation often raise this defense for both California and Delaware written contracts
+    in case California or Delaware law applies.
+  source_index: 152
+- text: Record the user’s checkbox choice.
+  source_index: 153
+- text: Second nested checkbox — California oral contracts
+  source_index: 154
+  screen_footnotes:
+  - '13'
+- text: 'If the user previously indicated that the contract was oral:'
+  source_index: 155
+  screen_footnotes:
+  - '14'
+- text: Oral contracts have shorter statute of limitations.
+  source_index: 156
+- text: You said your contract with [ORIGINAL.CREDITOR] was oral.
+  source_index: 157
+- text: People in this situation often raise this defense specifically for oral contracts.
+  source_index: 158
+- text: Record the user’s checkbox choice.
+  source_index: 159
+- text: 'If the user previously indicated that the contract was not oral:'
+  source_index: 160
+  screen_footnotes:
+  - '15'
+- text: The “Statute of Limitations” defense for oral contracts does not apply if your credit agreement
+    with [ORIGINAL.CREDITOR] was in writing.
+  source_index: 161
+- text: You said your contract with [ORIGINAL.CREDITOR] was in writing.
+  source_index: 162
+- text: People in this situation often skip this defense, which is specifically for oral contracts.
+  source_index: 163
+- text: Record the user’s checkbox choice.
+  source_index: 164
+- text: If the oral-contract answer is unresolved, continue to “Clarify an unresolved answer” for that
+    nested option.
+  source_index: 165
+- text: Confirm selections.
+  source_index: 166
+- text: SOL Checkbox Offer
+  source_index: 169
+  internal: true
+- text: Dependency Conditions
+  source_index: 170
+  internal: true
+- text: Main
+  source_index: 171
+  internal: true
+- text: Debt buyer; or original creditor with qualifying or explicitly uncertain timing
+  source_index: 172
+  internal: true
+- text: First and third nested
+  source_index: 173
+  internal: true
+- text: Same condition as main
+  source_index: 174
+  internal: true
+- text: Second nested
+  source_index: 175
+  internal: true
+- text: Same condition as main, plus oral agreement
+  source_index: 176
+  internal: true
+- text: 2 Ambiguity
+  source_index: 178
+- text: General explanation show to everyone
+  source_index: 179
+  screen_footnotes:
+  - '16'
+- text: 'Ambiguity means something is unclear. For example, Ambiguity may apply if you are confused about:'
+  source_index: 180
+- text: the complaint; or
+  source_index: 181
+  list_level: 0
+  list_format: bullet
+- text: the amount of money you are being sued for
+  source_index: 182
+  list_level: 0
+  list_format: bullet
+- text: Ambiguity may also apply if [PLAINTIFF] filed documents with the court that do not contain your
+    entire account history or contract.
+  source_index: 183
+- text: Many people check off Ambiguity, since it is a broad defense.
+  source_index: 184
+- text: Record the user’s checkbox choice.
+  source_index: 185
+- text: Confirm selections.
+  source_index: 186
+- text: 3 Standing and Privity
+  source_index: 187
+- text: General explanation show to everyone
+  source_index: 188
+  screen_footnotes:
+  - '17'
+- text: To sue for your debt, [PLAINTIFF] must provide proof that they have a contract/agreement with
+    you.
+  source_index: 189
+- text: 'If the plaintiff is a debt buyer:'
+  source_index: 190
+  screen_footnotes:
+  - '18'
+- text: 'If the complaint states that the plaintiff owns the debt and has the right to collect:'
+  source_index: 191
+  screen_footnotes:
+  - '19'
+  - '20'
+- text: This argument will not work if the plaintiff stated it is the legal owner of the debt and has
+    the right to collect.
+  source_index: 192
+- text: In the complaint, [PLAINTIFF] stated it is the legal owner of the debt and has the right to collect.
+  source_index: 193
+- text: Many people in this situation skip this argument.
+  source_index: 194
+- text: Record the user’s checkbox choice.
+  source_index: 195
+- text: 'If the complaint does not make that statement:'
+  source_index: 196
+  screen_footnotes:
+  - '21'
+  - '22'
+- text: This argument may apply if [PLAINTIFF] did not state it is the legal owner of the debt or it has
+    the right to collect.
+  source_index: 197
+- text: In the complaint, [PLAINTIFF] failed to state it is the legal owner of the debt and has the right
+    to bring a case to collect debt.
+  source_index: 198
+- text: Many people in this situation raise this argument.”
+  source_index: 199
+- text: Record the user’s checkbox choice.
+  source_index: 200
+- text: 'For every debt-buyer case, also show:'
+  source_index: 201
+  screen_footnotes:
+  - '23'
+- text: This argument may apply if a debt buyer is suing you. Debt buyers often have difficulty producing
+    paperwork that proves they a) are the legal owner; and b) you are required to pay them.
+  source_index: 202
+- text: The plaintiff suing you, [PLAINTIFF], is a debt buyer.
+  source_index: 203
+- text: Many people in this situation raise this argument.
+  source_index: 204
+- text: Record the user’s checkbox choice.
+  source_index: 205
+- text: Confirm selections.
+  source_index: 206
+- text: 'If the plaintiff is an original creditor:'
+  source_index: 207
+  screen_footnotes:
+  - '24'
+  - '25'
+- text: This defense may not apply if an original creditor is suing you, since the law requires less proof
+    that they own the debt.
+  source_index: 208
+- text: The plaintiff suing you, [PLAINTIFF], is an original creditor.
+  source_index: 209
+- text: Many people in this situation skip this defense.
+  source_index: 210
+- text: Record the user’s checkbox choice.
+  source_index: 211
+- text: 'If user checked off Standing/Privity:'
+  source_index: 212
+- text: 'Ask:'
+  source_index: 213
+  screen_footnotes:
+  - '26'
+- text: This argument may not apply if an original creditor is suing you, since the law doesn’t require
+    specific statements that they own the debt.
+  source_index: 214
+- text: The plaintiff suing you, [PLAINTIFF], is an original creditor.
+  source_index: 215
+- text: Many people in this situation skip this argument.
+  source_index: 216
+- text: Record the user’s checkbox choice.
+  source_index: 217
+- text: 'Ask:'
+  source_index: 218
+  screen_footnotes:
+  - '27'
+- text: This argument may not apply if an original creditor is suing you, since the law requires less
+    proof that they own the debt.
+  source_index: 219
+- text: The plaintiff suing you, [PLAINTIFF], is an original creditor.
+  source_index: 220
+- text: Many people in this situation skip this argument.
+  source_index: 221
+- text: Record the user’s checkbox choice.
+  source_index: 222
+- text: If user did not check off Standing/Privity
+  source_index: 223
+- text: Confirm selections.
+  source_index: 224
+- text: Confirm selections.
+  source_index: 227
+- text: 4 Failure to State a Cause of Action
+  source_index: 228
+- text: Attachment 4 Structure
+  source_index: 230
+  internal: true
+- text: Preliminary fields used
+  source_index: 231
+  internal: true
+- text: Additional info collected
+  source_index: 232
+  internal: true
+- text: Failure to State a Cause of Action
+  source_index: 233
+  internal: true
+- text: Breach of Contract
+  source_index: 234
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: Failure to identify original creditor
+  source_index: 235
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Failure to claim ownership
+  source_index: 236
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Failure to provide account opening date
+  source_index: 237
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Failure to provide last payment or breach date
+  source_index: 238
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Other
+  source_index: 239
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Common Counts
+  source_index: 240
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: Failure to identify original creditor
+  source_index: 241
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Failure to claim ownership
+  source_index: 242
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: Other
+  source_index: 243
+  list_level: 1
+  list_format: bullet
+  internal: true
+- text: General explanation show to everyone
+  source_index: 247
+  screen_footnotes:
+  - '28'
+- text: To sue for your debt, [PLAINTIFF] must follow certain requirements by stating specific information
+    in its complaint about the account.
+  source_index: 248
+- text: Restate what the complaint includes
+  source_index: 249
+- text: 'The complaint contains:'
+  source_index: 250
+- text: 'For each of the following included items, show the corresponding bullet point. Skip an item that
+    is not included:'
+  source_index: 251
+- text: If the complaint includes
+  source_index: 252
+  internal: true
+- text: Show
+  source_index: 253
+  internal: true
+- text: A statement the plaintiff owns the debt
+  source_index: 254
+  internal: true
+- text: A statement that [PLAINTIFF] owns the debt
+  source_index: 255
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: An account statement
+  source_index: 256
+  internal: true
+- text: An account statement
+  source_index: 257
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: An ownership allegation
+  source_index: 258
+  internal: true
+- text: A statement that [PLAINTIFF] owns the debt
+  source_index: 259
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: The document recorded as ownership proof
+  source_index: 260
+  internal: true
+- text: A document supporting ownership of the debt
+  source_index: 261
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: An account-opening date
+  source_index: 262
+  internal: true
+- text: An account-opening date of [OPEN.DATE]
+  source_index: 263
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: A last payment date
+  source_index: 264
+  internal: true
+- text: A last payment date of [LAST.PAYMENT.DATE]
+  source_index: 265
+  list_level: 0
+  list_format: bullet
+  internal: true
+- text: Show the explanation for the plaintiff type
+  source_index: 268
+- text: 'If the plaintiff is a debt buyer:'
+  source_index: 269
+  screen_footnotes:
+  - '29'
+  - '30'
+- text: 'Debt buyers must include the following in their complaint:'
+  source_index: 270
+- text: the original creditor name
+  source_index: 271
+  list_level: 0
+  list_format: bullet
+- text: statement that they own the debt
+  source_index: 272
+  list_level: 0
+  list_format: bullet
+- text: date you opened the account
+  source_index: 273
+  list_level: 0
+  list_format: bullet
+- text: your breach date or last payment date
+  source_index: 274
+  list_level: 0
+  list_format: bullet
+- text: Debt buyers must attach their debt transfer contract with [ORIGINAL.CREDITOR] or another company,
+    or provide a final account statement with a charge-off date from [ORIGINAL.CREDITOR].
+  source_index: 275
+- text: 'If the plaintiff is the original creditor:'
+  source_index: 276
+  screen_footnotes:
+  - '31'
+  - '32'
+- text: 'Original creditors must include the following in their complaint:'
+  source_index: 277
+- text: date you opened the account
+  source_index: 278
+  list_level: 0
+  list_format: bullet
+- text: your breach date or last payment date.
+  source_index: 279
+  list_level: 0
+  list_format: bullet
+- text: Original creditors must attach a credit card agreement that you agreed to, or provide a final
+    account statement.
+  source_index: 280
+- text: If the complaint includes Breach of Contract, follow “Breach of Contract checks.” If it includes
+    Common Counts, follow “Common Counts checks.” If it includes both, follow both groups. Show every
+    matching response within each group.
+  source_index: 282
+- text: Breach of Contract checks
+  source_index: 283
+- text: A Missing original creditor — debt-buyer cases only
+  source_index: 284
+  screen_footnotes:
+  - '33'
+  - '34'
+- text: 'If the complaint does not identify the original creditor:'
+  source_index: 285
+  screen_footnotes:
+  - '35'
+- text: This argument may apply if the debt buyer did not identify the original creditor in the complaint.
+  source_index: 286
+- text: '[PLAINTIFF] did not identify your original creditor in the complaint.'
+  source_index: 287
+- text: Many people in this situation raise this argument.
+  source_index: 288
+- text: Record the user’s checkbox choice.
+  source_index: 289
+- text: 'If the complaint identifies the original creditor:'
+  source_index: 290
+  screen_footnotes:
+  - '36'
+- text: This argument does not apply if the debt buyer identified the original creditor in the complaint.
+  source_index: 291
+- text: '[PLAINTIFF] identified your original creditor in the complaint.'
+  source_index: 292
+- text: Many people in this situation skip this argument.
+  source_index: 293
+- text: Record the user’s checkbox choice.
+  source_index: 294
+- text: B Missing ownership allegation — debt–buyer cases only
+  source_index: 296
+  screen_footnotes:
+  - '37'
+  - '38'
+- text: 'If the complaint does not state that the plaintiff legally owns the debt and has the right to
+    sue:'
+  source_index: 297
+  screen_footnotes:
+  - '39'
+- text: This argument may apply if the debt buyer did not state it legally owns the debt and has the right
+    to sue on it in the complaint.
+  source_index: 298
+- text: '[PLAINTIFF] did not state it legally owns the debt and has the right to sue in the complaint.'
+  source_index: 299
+- text: Many people in this situation raise this argument.
+  source_index: 300
+- text: Record the user’s checkbox choice.
+  source_index: 301
+- text: 'If the complaint states that the plaintiff legally owns the debt and has the right to sue:'
+  source_index: 302
+  screen_footnotes:
+  - '40'
+- text: This argument does not apply if the debt buyer stated it legally owns the debt and has the right
+    to sue on it in the complaint.
+  source_index: 303
+- text: '[PLAINTIFF] stated it legally owns the debt and has the right to sue in the complaint.'
+  source_index: 304
+- text: Many people in this situation skip this argument.
+  source_index: 305
+- text: Record the user’s checkbox choice.
+  source_index: 306
+- text: C Missing account-opening date — either plaintiff type
+  source_index: 308
+  screen_footnotes:
+  - '41'
+- text: 'If the opening date is not found in the complaint:'
+  source_index: 309
+  screen_footnotes:
+  - '42'
+- text: This argument may apply if the account opening date is missing from the plaintiff’s complaint.
+  source_index: 310
+- text: The account opening date is missing from [PLAINTIFF]’s complaint.
+  source_index: 311
+- text: Many people in this situation raise this argument.
+  source_index: 312
+- text: Record the user’s checkbox choice.
+  source_index: 313
+- text: 'If the opening date is found in the complaint:'
+  source_index: 314
+  screen_footnotes:
+  - '43'
+- text: This argument does not apply if the account opening date is included in the plaintiff’s complaint.
+  source_index: 315
+- text: The account opening date is included in [PLAINTIFF]’s complaint.
+  source_index: 316
+- text: Many people in this situation skip this argument.
+  source_index: 317
+- text: Record the user’s checkbox choice.
+  source_index: 318
+- text: D Missing last payment and breach dates — either plaintiff type
+  source_index: 319
+  screen_footnotes:
+  - '44'
+- text: 'If BOTH the last payment date AND the breach date are missing from the complaint:'
+  source_index: 320
+  screen_footnotes:
+  - '45'
+- text: This argument may apply if the last payment date and breach date are missing from the plaintiff’s
+    complaint.
+  source_index: 321
+- text: The last payment date and breach date are missing from [PLAINTIFF]’s complaint.
+  source_index: 322
+- text: Many people in this situation raise this argument.
+  source_index: 323
+- text: Record the user’s checkbox choice.
+  source_index: 324
+- text: 'If the last payment date OR the breach date are included in the complaint:'
+  source_index: 325
+  screen_footnotes:
+  - '46'
+- text: This argument does not apply if the last payment date or breach date are included in the plaintiff’s
+    complaint.
+  source_index: 326
+- text: 'If the last payment date is included:'
+  source_index: 327
+  screen_footnotes:
+  - '47'
+- text: '[PLAINTIFF]’s complaint includes the last payment date as [LAST.PAYMENT.DATE].'
+  source_index: 328
+- text: 'If the breach date is included:'
+  source_index: 329
+  screen_footnotes:
+  - '48'
+- text: '[PLAINTIFF]’s complaint includes the breach date as [BREACH.DATE].'
+  source_index: 330
+- text: Many people in this situation skip this argument.”
+  source_index: 331
+- text: Record the user’s checkbox choice.
+  source_index: 332
+- text: E Missing statement and ownership proof — debt-buyer cases only
+  source_index: 333
+  screen_footnotes:
+  - '49'
+- text: 'If neither the statement nor the document recorded as ownership proof is attached:'
+  source_index: 334
+  screen_footnotes:
+  - '50'
+- text: This argument may apply if the debt buyer did not appear to attach either (1) a statement from
+    the original creditor or (2) a contract showing they bought the debt.
+  source_index: 335
+- text: '[PLAINTIFF] did not appear to attach either a statement from [ORIGINAL.CREDITOR] or a contract
+    showing they bought the debt.'
+  source_index: 336
+- text: Many people in this situation raise this argument and write in “no proof of plaintiff ownership.”
+  source_index: 337
+- text: Record the user’s checkbox choice.
+  source_index: 338
+- text: If Common Counts is also included, continue to “Common Counts checks.” Otherwise continue to “Confirm
+    and complete this defense.”
+  source_index: 339
+- text: Common Counts checks
+  source_index: 340
+- text: A Missing original creditor — debt-buyer cases only
+  source_index: 341
+  screen_footnotes:
+  - '51'
+- text: 'If the complaint does not identify the original creditor:'
+  source_index: 342
+  screen_footnotes:
+  - '52'
+- text: This argument may apply if the debt buyer did not identify the original creditor in the complaint.
+  source_index: 343
+- text: '[PLAINTIFF] did not identify the original creditor in the complaint.'
+  source_index: 344
+- text: Many people in this situation raise this argument.
+  source_index: 345
+- text: Record the user’s checkbox choice.
+  source_index: 346
+- text: 'If the complaint identifies the original creditor:'
+  source_index: 347
+  screen_footnotes:
+  - '53'
+- text: This argument does not apply if the debt buyer identified the original creditor in the complaint.
+  source_index: 348
+- text: '[PLAINTIFF] identified the original creditor, [ORIGINAL.CREDITOR], in the complaint.'
+  source_index: 349
+- text: Many people in this situation skip this argument.
+  source_index: 350
+- text: Record the user’s checkbox choice.
+  source_index: 351
+- text: B Missing ownership allegation — debt-buyer cases only
+  source_index: 352
+  screen_footnotes:
+  - '54'
+  - '55'
+- text: 'If the complaint does not state that the plaintiff legally owns the debt and has the right to
+    sue:'
+  source_index: 353
+  screen_footnotes:
+  - '56'
+- text: This argument may apply if the debt buyer did not say in the complaint that it legally owns the
+    debt and has the right to sue on it.
+  source_index: 354
+- text: '[PLAINTIFF] did not say in the complaint that it legally owns the debt and has the right to sue.'
+  source_index: 355
+- text: Many people in this situation raise this argument.
+  source_index: 356
+- text: Record the user’s checkbox choice.
+  source_index: 357
+- text: 'If the complaint states that the plaintiff legally owns the debt and has the right to sue:'
+  source_index: 358
+  screen_footnotes:
+  - '57'
+- text: This argument does not apply if the debt buyer  said in the complaint that it legally owns the
+    debt and has the right to sue on it.
+  source_index: 359
+- text: '[PLAINTIFF] said in the complaint that it legally owns the debt and has the right to sue.'
+  source_index: 360
+- text: Many people in this situation skip this argument.
+  source_index: 361
+- text: Record the user’s checkbox choice.
+  source_index: 362
+- text: C Missing statement and ownership proof — debt-buyer cases only
+  source_index: 364
+  screen_footnotes:
+  - '58'
+- text: 'If neither the statement nor the document recorded as ownership proof is attached:'
+  source_index: 365
+  screen_footnotes:
+  - '59'
+- text: This argument may apply if the debt buyer did not attach either (1) a statement from [ORIGINAL.CREDITOR]
+    or (2) a contract showing they bought the debt.
+  source_index: 366
+- text: PLAINTIFF] did not appear to attach either a statement from [ORIGINAL.CREDITOR] or a contract
+    showing they bought the debt.
+  source_index: 367
+- text: Many people in this situation raise this argument and write in “no proof of plaintiff ownership.”
+  source_index: 368
+- text: Record the user’s checkbox choice.
+  source_index: 369
+- text: D Debt incurred after July 1, 2024 — either plaintiff type
+  source_index: 370
+  screen_footnotes:
+  - '60'
+- text: 'If last payment date or breach date is after July 1, 2024, or if neither is in the complaint
+    :'
+  source_index: 371
+  screen_footnotes:
+  - '61'
+- text: This argument may apply if your debt is from after July 1, 2024.
+  source_index: 372
+- text: 'If the last payment date is included:'
+  source_index: 373
+  screen_footnotes:
+  - '62'
+- text: '[PLAINTIFF]’s complaint says your last payment date was [LAST.PAYMENT.DATE].'
+  source_index: 374
+- text: 'If the breach date is included:'
+  source_index: 375
+  screen_footnotes:
+  - '63'
+- text: '[PLAINTIFF]’s complaint says your breach date was [BREACH.DATE].'
+  source_index: 376
+- text: 'If neither last payment date nor breach date are in the complaint:'
+  source_index: 377
+  screen_footnotes:
+  - '64'
+- text: '[PLAINTIFF]’s complaint does not include a last payment date or breach date.'
+  source_index: 378
+- text: Many people in this situation raise this argument and write in “debt incurred after July 1, 2024.”
+  source_index: 379
+- text: Raise your hand and notify clinic staff, who can give you more legal guidance.”
+  source_index: 380
+- text: Record the user’s checkbox choice.
+  source_index: 381
+- text: Confirm selections.
+  source_index: 382
+- text: 5 Mistake
+  source_index: 383
+- text: General explanation show to everyone
+  source_index: 384
+  screen_footnotes:
+  - '65'
+- text: 'Mistake may apply if there was any error made while the account was open or after it was closed.
+    This includes:'
+  source_index: 385
+- text: incorrect late fees or interest;
+  source_index: 386
+  list_level: 0
+  list_format: bullet
+- text: failing to account for payments you made on the account;
+  source_index: 387
+  list_level: 0
+  list_format: bullet
+- text: asking for more money in the lawsuit than is actually owed; or
+  source_index: 388
+  list_level: 0
+  list_format: bullet
+- text: anything that makes you confused about the amount you are being sued for
+  source_index: 389
+  list_level: 0
+  list_format: bullet
+- text: Many people raise a Mistake defense, since it is a broad defense.
+  source_index: 390
+- text: Record the user’s checkbox choice.
+  source_index: 391
+- text: Confirm selections.
+  source_index: 392
+- text: 6 Identity Theft
+  source_index: 393
+- text: General explanation show to everyone
+  source_index: 394
+  screen_footnotes:
+  - '66'
+- text: 'Identity theft happens when someone uses your personal information without your permission to:'
+  source_index: 395
+- text: open an account
+  source_index: 396
+  list_level: 0
+  list_format: bullet
+- text: buy things
+  source_index: 397
+  list_level: 0
+  list_format: bullet
+- text: receive services; or
+  source_index: 398
+  list_level: 0
+  list_format: bullet
+- text: take money or property.
+  source_index: 399
+  list_level: 0
+  list_format: bullet
+- text: This defense may apply if [PLAINTIFF] is trying to collect a debt that another person created
+    without your permission. For example, someone may have used your personal information to open a credit
+    card that you never applied for.
+  source_index: 400
+- text: 'Ask:'
+  source_index: 401
+- text: Did someone steal your card to make purchases without your permission?
+  source_index: 402
+  screen_footnotes:
+  - '67'
+- text: 'If Yes:'
+  source_index: 403
+  screen_footnotes:
+  - '68'
+- text: Identity Theft may apply if you think someone stole your card to make purchases without your permission
+    on this account.
+  source_index: 404
+- text: You think someone stole your card to make purchases without your permission.
+  source_index: 405
+- text: Many people in this situation raise this defense.
+  source_index: 406
+- text: Record the user’s checkbox choice.
+  source_index: 407
+- text: 'If user checks off Identity Theft:'
+  source_index: 408
+  screen_footnotes:
+  - '69'
+- text: This is an important matter which may require further steps. Please raise your hand and ask clinic
+    staff for help.
+  source_index: 409
+- text: 'If No:'
+  source_index: 410
+  screen_footnotes:
+  - '70'
+- text: Identity Theft does not apply if nobody stole your card to make purchases without your permission
+    on this account.
+  source_index: 411
+- text: You said that no one stole your card to make purchases without your permission.
+  source_index: 412
+- text: Many people in this situation skip this defense.
+  source_index: 413
+- text: Record the user’s checkbox choice.
+  source_index: 414
+- text: 'If user checks off Identity Theft:'
+  source_index: 415
+  screen_footnotes:
+  - '71'
+- text: This is an important matter which may require further steps. Please raise your hand and ask clinic
+    staff for help.
+  source_index: 416
+- text: 'If Not sure:'
+  source_index: 417
+- text: Clarify an unresolved answer.
+  source_index: 418
+- text: You said that you’re not sure whether someone stole your card to buy things without your permission.
+  source_index: 419
+- text: Looking at your past statements and whether you recognize the purchased items may help you remember.
+  source_index: 420
+- text: Use the account recognition answer already collected
+  source_index: 421
+  screen_footnotes:
+  - '72'
+- text: 'If the user recognizes the account as one they opened:'
+  source_index: 422
+  screen_footnotes:
+  - '73'
+- text: This defense does not apply if you recognize this as an account you opened.
+  source_index: 423
+- text: You previously said that you recognized this as an account you opened.
+  source_index: 424
+- text: Many people in this situation skip this defense.
+  source_index: 425
+- text: Record the user’s checkbox choice.
+  source_index: 426
+- text: 'If user checks off Identity Theft:'
+  source_index: 427
+  screen_footnotes:
+  - '74'
+- text: This is an important matter which may require further steps. Please raise your hand and ask clinic
+    staff for help.”
+  source_index: 428
+- text: 'If the user does not recognize the account as one they opened:'
+  source_index: 429
+  screen_footnotes:
+  - '75'
+- text: You said that you do not recognize this as an account you opened. This could happen because [PLAINTIFF]
+    mistakenly sued someone with a similar name, or because someone stole your identity to create the
+    account.
+  source_index: 430
+- text: Identity Theft may apply if you think someone stole your identity to create the account.
+  source_index: 431
+- text: Many people in this situation raise this defense.
+  source_index: 432
+- text: Record the user’s checkbox choice.
+  source_index: 433
+- text: 'If user checks off Identity Theft:'
+  source_index: 434
+  screen_footnotes:
+  - '76'
+- text: This is an important matter which may require further steps. Please raise your hand and ask clinic
+    staff for help.”
+  source_index: 435
+- text: Confirm selections.
+  source_index: 436
+- text: 7 Wrong Party
+  source_index: 437
+- text: General explanation show to everyone
+  source_index: 438
+  screen_footnotes:
+  - '77'
+- text: Wrong party means [PLAINTIFF] is suing you for a debt that someone else is legally responsible
+    for. For example, you may have been confused with someone who has a similar name. Another example
+    is being sued for a credit card someone else is responsible for, even if they allowed you to use that
+    card. If you signed an agreement with another person to open a joint account, you may be responsible.
+  source_index: 439
+- text: 'If the user checked Identity Theft:'
+  source_index: 440
+  screen_footnotes:
+  - '78'
+- text: Wrong Party applies if Identity Theft applies. Both defenses say someone else created this debt
+    and is therefore responsible for the debt.
+  source_index: 441
+- text: You previously checked off Identity Theft.
+  source_index: 442
+- text: Many people in this situation check off this defense.
+  source_index: 443
+- text: Record the user’s checkbox choice.
+  source_index: 444
+- text: 'If user checks off Wrong Party:'
+  source_index: 445
+- text: Finish this defense.
+  source_index: 446
+- text: Use the account recognition answer already collected
+  source_index: 447
+  screen_footnotes:
+  - '79'
+- text: 'If the user recognizes the account as one they opened:'
+  source_index: 448
+  screen_footnotes:
+  - '80'
+- text: Wrong Party does not apply if you recognize this as an account you opened.
+  source_index: 449
+- text: You previously said that you recognize this as an account you opened.
+  source_index: 450
+- text: Many people in this situation skip this defense.
+  source_index: 451
+- text: Record the user’s checkbox choice.
+  source_index: 452
+- text: 'If user checks off Wrong Party:'
+  source_index: 453
+  screen_footnotes:
+  - '81'
+- text: This is an important matter which may require further steps. Please raise your hand and ask clinic
+    staff for help.
+  source_index: 454
+- text: 'If the user does not recognize the account as one they opened:'
+  source_index: 455
+  screen_footnotes:
+  - '82'
+- text: 'Wrong Party may apply if you do not recognize this as an account you opened. For example:'
+  source_index: 456
+- text: Someone else you know may have opened the account
+  source_index: 457
+  list_level: 0
+  list_format: bullet
+- text: '[PLAINTIFF] may have sued someone with a similar name'
+  source_index: 458
+  list_level: 0
+  list_format: bullet
+- text: You said that you do not recognize this as an account you opened.
+  source_index: 459
+- text: Many people in this situation raise this defense.
+  source_index: 460
+- text: Record the user’s checkbox choice.
+  source_index: 461
+- text: 'If user checks off Wrong Party:'
+  source_index: 462
+  screen_footnotes:
+  - '83'
+- text: This is an important matter which may require further steps. Please raise your hand and ask clinic
+    staff for help.
+  source_index: 463
+- text: 8 Laches
+  source_index: 465
+- text: General explanation show to everyone
+  source_index: 466
+  screen_footnotes:
+  - '84'
+- text: 'Laches may apply if:'
+  source_index: 467
+- text: '[PLAINTIFF] waited a long time to sue'
+  source_index: 468
+  list_level: 0
+  list_format: bullet
+- text: that delay made it harder for you to defend yourself
+  source_index: 469
+  list_level: 0
+  list_format: bullet
+- text: For example, you may need account records and statements as evidence to prove your case. These
+    account records and statements may have been lost or become unavailable while [PLAINTIFF] waited.
+  source_index: 470
+- text: The following questions help identify whether the delay made it harder to obtain information about
+    your account.
+  source_index: 471
+- text: Ask about access to account information
+  source_index: 472
+- text: 'Ask:'
+  source_index: 473
+- text: Are you locked out of your online portal?
+  source_index: 474
+  screen_footnotes:
+  - '85'
+- text: 'Ask:'
+  source_index: 475
+- text: Are you reliant only on [PLAINTIFF]’s provided statements (as opposed to having your own copies
+    of your account statements)?
+  source_index: 476
+  screen_footnotes:
+  - '86'
+- text: 'Ask:'
+  source_index: 477
+- text: Would you have difficulty finding information that you used to have about your accounts because
+    [PLAINTIFF] waited too long to sue?
+  source_index: 478
+  screen_footnotes:
+  - '87'
+- text: 'If the user answers Yes to at least one question:'
+  source_index: 479
+  screen_footnotes:
+  - '88'
+- text: 'Laches may apply since waiting to sue made it more difficult for you to find information about
+    your account. You said at least one of the following applies:'
+  source_index: 480
+- text: You’re locked out of your online portal
+  source_index: 481
+  list_level: 0
+  list_format: bullet
+- text: You’re reliant only on [PLAINTIFF]’s provided account statements
+  source_index: 482
+  list_level: 0
+  list_format: bullet
+- text: You’re having difficulty finding information you used to have about your account
+  source_index: 483
+  list_level: 0
+  list_format: bullet
+- text: Many litigants in this situation raise this defense. Laches is a broad defense.
+  source_index: 484
+- text: Record the user’s checkbox choice.
+  source_index: 485
+- text: 'If the user answers No to all three questions:'
+  source_index: 486
+  screen_footnotes:
+  - '89'
+- text: Laches does not apply if you did not experience difficulty in finding account information.
+  source_index: 487
+- text: You did not report difficulty accessing your account records.
+  source_index: 488
+- text: Many litigants in this situation skip this defense.
+  source_index: 489
+- text: Record the user’s checkbox choice.
+  source_index: 490
+- text: If an answer remains unresolved and there is no Yes answer
+  source_index: 491
+- text: Clarify an unresolved answer.
+  source_index: 492
+- text: Continue to Confirm selections.
+  source_index: 493
+- text: 9 Fraud, Misrepresentation and Concealment
+  source_index: 495
+- text: General explanation show to everyone
+  source_index: 496
+  screen_footnotes:
+  - '90'
+- text: Fraud, misrepresentation, and concealment involve being misled about important facts related to
+    the terms of the contract.
+  source_index: 497
+- text: For example, the credit card company may have misled you about interest rates, fees, or penalties.
+    You may have then agreed to the account or made payments based on that false information.
+  source_index: 498
+- text: Another example is if someone else opened the account by stealing your identity.
+  source_index: 499
+- text: Use the identity theft answer already collected
+  source_index: 500
+- text: 'If the user reported suspected identity theft:'
+  source_index: 501
+  screen_footnotes:
+  - '91'
+- text: You said earlier that you suspect identity theft—someone else opened this account under your name
+    without your permission. This defense may apply since you suspect identity theft.
+  source_index: 502
+- text: Many litigants who check off identity theft also check off this defense.
+  source_index: 503
+- text: Record the user’s checkbox choice. Continue to Confirm selections.
+  source_index: 504
+- text: Ask about false or missing information
+  source_index: 505
+- text: 'If the identity theft answer was No or Not sure, ask the following question. The question is
+    the same for either plaintiff type:'
+  source_index: 506
+- text: 'Ask:'
+  source_index: 507
+  screen_footnotes:
+  - '92'
+- text: Did [PLAINTIFF] give you false information or leave out important information about this account,
+    such as fees?
+  source_index: 508
+- text: 'If Yes, show the response for the plaintiff type:'
+  source_index: 509
+  screen_footnotes:
+  - '93'
+- text: 'Debt buyer:'
+  source_index: 510
+  screen_footnotes:
+  - '94'
+- text: This defense may apply if you think [PLAINTIFF] or [ORIGINAL.CREDITOR] hid important facts about
+    your account from you.
+  source_index: 511
+- text: You said [PLAINTIFF] may have hidden important facts about your account from you.
+  source_index: 512
+- text: Many people in this situation check this box to keep open this defense for later use.
+  source_index: 513
+- text: 'Original creditor:'
+  source_index: 514
+  screen_footnotes:
+  - '95'
+- text: This defense may apply if you think [PLAINTIFF] hid important facts about your account from you.
+  source_index: 515
+- text: You said [PLAINTIFF] may have hidden important facts about your account from you.
+  source_index: 516
+- text: Many people in this situation check this box to keep open this defense for later use.
+  source_index: 517
+- text: Record the user’s checkbox choice. Record that the user reported fraud for reuse in Common Counts
+    Only.
+  source_index: 518
+- text: 'If No:'
+  source_index: 519
+  screen_footnotes:
+  - '96'
+- text: This defense does not apply since you did not report false or missing information about this account.
+  source_index: 520
+- text: Finish this defense.
+  source_index: 521
+- text: 'If Not sure:'
+  source_index: 522
+- text: You said that you’re not sure whether [PLAINTIFF] misled you about your account.
+  source_index: 523
+- text: Continue to Clarify an unresolved answer.
+  source_index: 524
+- text: Continue to Confirm selections.
+  source_index: 525
+- text: 10 Failure to Mitigate
+  source_index: 526
+- text: General explanation show to everyone
+  source_index: 527
+  screen_footnotes:
+  - '97'
+- text: Failure to mitigate means [PLAINTIFF] did not take reasonable steps to avoid or reduce losses
+    related to the debt. The questions below ask about whether [PLAINTIFF] attempted to negotiate before
+    suing.
+  source_index: 528
+- text: Ask about contact and settlement offers
+  source_index: 529
+- text: 'If the user is not working with a debt consolidation company:'
+  source_index: 530
+  screen_footnotes:
+  - '98'
+- text: First nested checkbox — settlement offer declined before suit
+  source_index: 531
+- text: 'Ask:'
+  source_index: 532
+- text: Did [PLAINTIFF] sue after rejecting a settlement offer from you?
+  source_index: 533
+  screen_footnotes:
+  - '99'
+- text: 'If the declined-offer answer is Yes, use the matching version:'
+  source_index: 534
+  screen_footnotes:
+  - '100'
+- text: This argument may apply if the plaintiff sued after rejecting a settlement offer from you.
+  source_index: 535
+- text: You said that [PLAINTIFF] sued after rejecting a settlement offer from you.
+  source_index: 536
+- text: Many people in this situation raise this argument.
+  source_index: 537
+- text: Record the user’s checkbox choice.
+  source_index: 538
+- text: 'If the declined-offer answer is No, use the matching version:'
+  source_index: 539
+  screen_footnotes:
+  - '101'
+- text: This argument does not apply if the plaintiff did not reject a settlement offer from you before
+    suing you.
+  source_index: 540
+- text: You said that [PLAINTIFF] did not reject a settlement offer from you before suing you.
+  source_index: 541
+- text: Many people in this situation skip this argument.
+  source_index: 542
+- text: Record the user’s checkbox choice.
+  source_index: 543
+- text: 'If the user is Not sure about the declined settlement offer, use the matching version:'
+  source_index: 544
+- text: Clarify an unresolved answer.
+  source_index: 545
+- text: You said that you’re not sure whether [PLAINTIFF] sued you after rejecting a settlement offer
+    from you.
+  source_index: 546
+- text: Looking at your past correspondence with [PLAINTIFF] may help you remember.
+  source_index: 547
+- text: Second nested checkbox — attempted collection or settlement before suit
+  source_index: 548
+- text: 'Ask:'
+  source_index: 549
+- text: Before suing, did [PLAINTIFF] try to call or email you to negotiate?
+  source_index: 550
+  screen_footnotes:
+  - '102'
+- text: 'If attempted contact is Yes, use the matching version:'
+  source_index: 551
+  screen_footnotes:
+  - '103'
+- text: This argument does not apply if the plaintiff tried to set up a payment plan or agreement with
+    you before suing.
+  source_index: 552
+- text: You said that [PLAINTIFF] tried to set up a payment plan or agreement with you before suing.
+  source_index: 553
+- text: Many people in this situation skip this argument.
+  source_index: 554
+- text: Record the user’s checkbox choice.
+  source_index: 555
+- text: 'If attempted contact is No or Not sure, use the matching version:'
+  source_index: 556
+  screen_footnotes:
+  - '104'
+- text: This argument may apply if, to your knowledge, the plaintiff did not contact you to set up a payment
+    plan or agreement before suing.
+  source_index: 557
+- text: To your knowledge, [PLAINTIFF] did not contact you to set up a payment plan or agreement before
+    suing.
+  source_index: 558
+- text: Many people in this situation raise this argument.
+  source_index: 559
+- text: Record the user’s checkbox choice.
+  source_index: 560
+- text: 'If the user is working with a debt consolidation company, ask these versions instead:'
+  source_index: 562
+- text: First nested checkbox — settlement offer declined before suit
+  source_index: 563
+- text: 'Ask:'
+  source_index: 564
+- text: Did [PLAINTIFF] sue after rejecting a settlement offer from you or the debt consolidation company?
+  source_index: 565
+  screen_footnotes:
+  - '105'
+- text: 'If the declined-offer answer is Yes:'
+  source_index: 566
+  screen_footnotes:
+  - '106'
+- text: This argument may apply if the plaintiff sued after rejecting a settlement offer from you or your
+    debt consolidation company.
+  source_index: 567
+- text: You said that [PLAINTIFF] sued after rejecting a settlement offer from you or your debt consolidation
+    company.
+  source_index: 568
+- text: Many people in this situation raise this argument.
+  source_index: 569
+- text: Record the user’s checkbox choice.
+  source_index: 570
+- text: 'If the declined-offer answer is No:'
+  source_index: 571
+  screen_footnotes:
+  - '107'
+- text: This argument only applies if the plaintiff rejected a settlement offer from you or your debt
+    consolidation company before suing you.
+  source_index: 572
+- text: You said that [PLAINTIFF] did not reject a settlement offer from you or your debt collection company
+    before suing you.
+  source_index: 573
+- text: Many people in this situation skip this argument.
+  source_index: 574
+- text: Record the user’s checkbox choice
+  source_index: 575
+- text: 'If the user is Not sure about the declined settlement offer:'
+  source_index: 576
+- text: Clarify an unresolved answer.
+  source_index: 577
+- text: You said that you’re not sure whether [PLAINTIFF] rejected a settlement offer from you or the
+    debt consolidation company before suing.
+  source_index: 578
+- text: Looking at your past correspondence with [PLAINTIFF] and your debt consolidation company may help
+    you remember.
+  source_index: 579
+- text: Second nested checkbox — attempted collection or settlement before suit
+  source_index: 580
+- text: 'Ask:'
+  source_index: 581
+- text: Before suing, did [PLAINTIFF] call or email you or your debt consolidation company to negotiate?
+  source_index: 582
+  screen_footnotes:
+  - '108'
+- text: 'If attempted contact is Yes:'
+  source_index: 583
+  screen_footnotes:
+  - '109'
+- text: This argument does not apply if the plaintiff tried to set up a payment plan or agreement with
+    you or your debt consolidation company before suing.
+  source_index: 584
+- text: You said that [PLAINTIFF] tried to set up a payment plan or agreement with you or your debt consolidation
+    company before suing.
+  source_index: 585
+- text: Many litigants in this situation skip this argument.
+  source_index: 586
+- text: Record the user’s checkbox choice.
+  source_index: 587
+- text: 'If attempted contact is No or Not sure, use the matching version:'
+  source_index: 588
+  screen_footnotes:
+  - '110'
+- text: This argument may apply if, to your knowledge, the plaintiff did not contact you or your debt
+    consolidation company to set up a payment plan or agreement before suing.
+  source_index: 589
+- text: To your knowledge, [PLAINTIFF] did not contact you or your debt consolidation company to set up
+    a payment plan or agreement before suing.
+  source_index: 590
+- text: Many litigants in this situation raise this argument.
+  source_index: 591
+- text: Record the user’s checkbox choice.
+  source_index: 592
+- text: Confirm selections. Use Clarify an unresolved answer for unresolved issues.
+  source_index: 594
+- text: 11 Common Counts Only
+  source_index: 595
+- text: General explanation show to everyone
+  source_index: 596
+  screen_footnotes:
+  - '111'
+- text: 'Common counts are claims that you owe money, even if you don’t have a formal agreement to pay
+    [PLAINTIFF]. [PLAINTIFF] still has to prove that you owe the amount claimed. This section addresses
+    problems with that claim, including:'
+  source_index: 597
+- text: payments that were not credited
+  source_index: 598
+  list_level: 0
+  list_format: bullet
+- text: an agreement to accept less
+  source_index: 599
+  list_level: 0
+  list_format: bullet
+- text: unpaid benefits under a credit insurance plan
+  source_index: 600
+  list_level: 0
+  list_format: bullet
+- text: identity theft
+  source_index: 601
+  list_level: 0
+  list_format: bullet
+- text: fraud
+  source_index: 602
+  list_level: 0
+  list_format: bullet
+- text: This defense applies only if the complaint includes common counts.
+  source_index: 603
+- text: Use the claim type already collected
+  source_index: 604
+- text: 'If the complaint includes Breach of Contract alone:'
+  source_index: 605
+  screen_footnotes:
+  - '112'
+  - '113'
+- text: '[PLAINTIFF] did not sue under common counts. This defense does not apply.'
+  source_index: 606
+- text: Finish this defense.
+  source_index: 607
+- text: Explain each nested checkbox separately
+  source_index: 608
+- text: Use this step only if Common Counts is included.
+  source_index: 609
+- text: 'First nested checkbox — Payments were not credited:'
+  source_index: 610
+  screen_footnotes:
+  - '114'
+- text: This argument may apply if the plaintiff did not give you credit for payments that you made.
+  source_index: 611
+- text: For example, plaintiffs sometimes miscalculate part of the debt in ways that are not obvious from
+    the complaint.
+  source_index: 612
+- text: Many people in this situation raise this argument in case this scenario applies.
+  source_index: 613
+- text: Record the user’s checkbox choice.
+  source_index: 614
+- text: 'Second nested checkbox — A lower payment was agreed to but more is now demanded:'
+  source_index: 616
+- text: 'Ask:'
+  source_index: 617
+- text: Did plaintiff agree to accept a lower payment, but is now asking for more than agreed on?
+  source_index: 618
+  screen_footnotes:
+  - '115'
+- text: 'If plaintiff is asking for more than agreed on:'
+  source_index: 619
+  screen_footnotes:
+  - '116'
+- text: This argument may apply if the plaintiff agreed to accept a lower payment, but is now asking for
+    more than agreed on.
+  source_index: 620
+- text: You said that [PLAINTIFF] has agreed to accept a lower payment, but is now asking for more than
+    agreed on.
+  source_index: 621
+- text: Many people in this situation raise this argument.
+  source_index: 622
+- text: Record the user’s checkbox choice.
+  source_index: 623
+- text: 'If plaintiff is not asking for more than agreed on:'
+  source_index: 624
+  screen_footnotes:
+  - '117'
+- text: This argument only applies if the plaintiff agreed to accept a lower payment, but is now asking
+    for more than agreed on.
+  source_index: 625
+- text: You said that [PLAINTIFF] has not agreed to accept a lower payment, or is not asking for more
+    than agreed on.
+  source_index: 626
+- text: Many people in this situation skip this argument.
+  source_index: 627
+- text: Record the user’s checkbox choice.
+  source_index: 628
+- text: 'Third nested checkbox — Credit insurance payments were not made:'
+  source_index: 631
+- text: 'Ask:'
+  source_index: 632
+- text: Did plaintiff fail to make payments under the insurance plan you purchased?
+  source_index: 633
+  screen_footnotes:
+  - '118'
+- text: 'If plaintiff failed to make payments under purchased insurance plan:'
+  source_index: 634
+  screen_footnotes:
+  - '119'
+- text: This argument may apply if the plaintiff has failed to make payments under an insurance plan you
+    purchased.
+  source_index: 635
+- text: You said that [PLAINTIFF] has failed to make payments under an insurance plan you purchased.
+  source_index: 636
+- text: Many people in this situation raise this argument.
+  source_index: 637
+- text: Record the user’s checkbox choice.
+  source_index: 638
+- text: 'If plaintiff did not fail to make payments under purchased insurance plan:'
+  source_index: 639
+  screen_footnotes:
+  - '120'
+- text: This argument only applies if the plaintiff has failed to make payments under an insurance plan
+    you purchased.
+  source_index: 640
+- text: You said that either you did not purchase an insurance plan or [PLAINTIFF] made payments as agreed.
+  source_index: 641
+- text: Many people in this situation skip this argument.
+  source_index: 642
+- text: Record the user’s checkbox choice.
+  source_index: 643
+- text: 'Fourth nested checkbox — Suspected identity theft was reported:'
+  source_index: 645
+- text: 'If user checked off the “Identity Theft” defense:'
+  source_index: 646
+  screen_footnotes:
+  - '121'
+- text: This argument may apply if someone stole your identity to create this debt.
+  source_index: 647
+- text: Earlier, you said that someone may have stolen your identity to create this debt.
+  source_index: 648
+- text: Many people in this situation raise this argument.
+  source_index: 649
+- text: Record the user’s checkbox choice.
+  source_index: 650
+- text: 'If user did not check off the “Identity Theft” defense:'
+  source_index: 651
+  screen_footnotes:
+  - '122'
+- text: This argument only applies if someone stole your identity to create this debt.
+  source_index: 652
+- text: Earlier, you chose not to check off the Identity Theft defense, which asked if someone stole your
+    identity to create this debt.
+  source_index: 653
+- text: Many people in this situation skip this argument.
+  source_index: 654
+- text: Record the user’s checkbox choice.
+  source_index: 655
+- text: 'Fifth nested checkbox — Fraud misrepresentation or concealment was reported:'
+  source_index: 657
+- text: 'If user checked off the “Fraud Misrepresentation and Concealment” defense:'
+  source_index: 658
+  screen_footnotes:
+  - '123'
+- text: This argument may apply if the plaintiff or someone else gave you false information or hid important
+    facts about this account.
+  source_index: 659
+- text: Earlier, you said [PLAINTIFF] or someone else gave you false information or hid important facts
+    about this account.
+  source_index: 660
+- text: Many people in this situation raise this argument.
+  source_index: 661
+- text: Record the user’s checkbox choice.
+  source_index: 662
+- text: 'If user did not check off the “Fraud Misrepresentation and Concealment” defense:'
+  source_index: 663
+  screen_footnotes:
+  - '124'
+- text: This argument only applies if the plaintiff or someone else gave you false information or hid
+    important facts about this account.
+  source_index: 664
+- text: Earlier, you chose not to check off the Fraud, Misrepresentation, and Concealment defense, which
+    asked if someone gave you false information or hid important facts about this account.
+  source_index: 665
+- text: Many people in this situation skip this argument.
+  source_index: 666
+- text: Record the user’s checkbox choice.
+  source_index: 667
+- text: Confirm selections. For any unclear answers, go to Clarify an unresolved answer.
+  source_index: 673
+- text: 12 Unconscionable Contract
+  source_index: 674
+- text: General explanation show to everyone
+  source_index: 675
+  screen_footnotes:
+  - '125'
+- text: An unconscionable contract is one that has terms that are extremely unfair to you.
+  source_index: 676
+- text: For example, important terms may have been hidden or difficult to understand, while giving the
+    creditor an unfair advantage.
+  source_index: 677
+- text: Many litigants in this situation raise this defense. Unconscionable Contract is a broad defense.
+  source_index: 678
+- text: Record the user’s checkbox choice.
+  source_index: 679
+- text: Continue to Confirm selections.
+  source_index: 680
+- text: 13 Rescission
+  source_index: 681
+- text: General explanation show to everyone
+  source_index: 682
+  screen_footnotes:
+  - '126'
+- text: Rescission applies when the original creditor refuses to close an account, even though the account
+    holder wants to.
+  source_index: 683
+- text: The next question asks whether you unsuccessfully requested to close the account before you stopped
+    making payments.
+  source_index: 684
+- text: Ask about a request to close the account
+  source_index: 685
+- text: 'If the user is not working with a debt consolidation company:'
+  source_index: 686
+  screen_footnotes:
+  - '127'
+- text: 'Ask:'
+  source_index: 687
+- text: Did you request to close your account before you stopped making payments?
+  source_index: 688
+  screen_footnotes:
+  - '128'
+- text: 'If user did not request to close the account:'
+  source_index: 689
+  screen_footnotes:
+  - '129'
+- text: This defense applies only if you requested to close the account before you stopped making payments.
+  source_index: 690
+- text: You said you did not request to close the account before you stopped making payments.
+  source_index: 691
+- text: Many people in this situation skip this defense.
+  source_index: 692
+- text: 'If user doesn’t skip the defense:'
+  source_index: 693
+- text: Go to “If a request was made, ask whether it was refused.”
+  source_index: 694
+- text: 'If user skips this defense:'
+  source_index: 695
+- text: Finish this defense.
+  source_index: 696
+- text: 'If the user is working with a debt consolidation company:'
+  source_index: 697
+  screen_footnotes:
+  - '130'
+- text: 'Ask:'
+  source_index: 698
+- text: Did you or the debt consolidation company request to close your account before you stopped making
+    payments?
+  source_index: 699
+  screen_footnotes:
+  - '131'
+- text: 'If user/company did not request to close the account:'
+  source_index: 700
+  screen_footnotes:
+  - '132'
+- text: This defense applies only if you or your debt consolidation company requested to close the account
+    before you stopped making payments.
+  source_index: 701
+- text: You said neither you nor the debt consolidation company requested to close the account before
+    you stopped making payments.
+  source_index: 702
+- text: Many people in this situation skip this defense.
+  source_index: 703
+- text: 'If user doesn’t skip the defense:'
+  source_index: 704
+- text: Go to “If a request was made, ask whether it was refused.”
+  source_index: 705
+- text: 'If user skips this defense:'
+  source_index: 706
+- text: Finish this defense.
+  source_index: 707
+- text: If a request was made, ask whether it was refused
+  source_index: 708
+- text: 'If the user is not working with a debt consolidation company:'
+  source_index: 709
+  screen_footnotes:
+  - '133'
+- text: 'Ask:'
+  source_index: 710
+- text: Did the original creditor refuse to grant your request to close the account?
+  source_index: 711
+  screen_footnotes:
+  - '134'
+- text: 'If original creditor refused:'
+  source_index: 712
+  screen_footnotes:
+  - '135'
+- text: This defense may apply if the original creditor refused to grant your request to close the account
+    before you stopped making payments.
+  source_index: 713
+- text: You said [ORIGINAL.CREDITOR] refused to grant your request to close the account before you stopped
+    making payments.
+  source_index: 714
+- text: Many people in this situation raise this defense.
+  source_index: 715
+- text: Record the user’s checkbox choice.
+  source_index: 716
+- text: 'If original creditor granted the request:'
+  source_index: 717
+  screen_footnotes:
+  - '136'
+- text: This defense does not apply if the original creditor granted your request to close the account
+    before you stopped making payments.
+  source_index: 718
+- text: You said [ORIGINAL.CREDITOR] granted your request to close the account before you stopped making
+    payments.
+  source_index: 719
+- text: Many people in this situation skip this defense.
+  source_index: 720
+- text: Record the user’s checkbox choice.
+  source_index: 721
+- text: 'If the user is working with a debt consolidation company:'
+  source_index: 722
+  screen_footnotes:
+  - '137'
+- text: 'Ask:'
+  source_index: 723
+- text: Did the original creditor refuse to grant the request by you or the debt consolidation company
+    to close the account?
+  source_index: 724
+  screen_footnotes:
+  - '138'
+- text: 'If original creditor refused:'
+  source_index: 725
+  screen_footnotes:
+  - '139'
+- text: This defense may apply if the original creditor refused to grant a request to close the account
+    before you stopped making payments.
+  source_index: 726
+- text: You said [ORIGINAL.CREDITOR] refused to grant a request to close the account before you stopped
+    making payments.
+  source_index: 727
+- text: Many people in this situation raise this defense.
+  source_index: 728
+- text: Record the user’s checkbox choice.
+  source_index: 729
+- text: 'If original creditor granted the request:'
+  source_index: 731
+  screen_footnotes:
+  - '140'
+- text: This defense does not apply if the original creditor granted a request to close the account before
+    you stopped making payments.
+  source_index: 732
+- text: You said [ORIGINAL.CREDITOR] granted a request to close the account before you stopped making
+    payments.
+  source_index: 733
+- text: Many people in this situation skip this defense.
+  source_index: 734
+- text: Record the user’s checkbox choice.
+  source_index: 735
+- text: Confirm selections. If either question remains unresolved, use Clarify an unresolved answer.
+  source_index: 736
+- text: 14 Lack of Consideration
+  source_index: 737
+- text: General explanation show to everyone
+  source_index: 738
+  screen_footnotes:
+  - '141'
+- text: Consideration is when you receive something of value as part of a contract. For a credit card
+    account, the “bargain” between the company and the consumer is that the consumer can use the credit
+    card to buy things  in exchange for paying the credit card company back on a regular basis.
+  source_index: 739
+- text: Lack of consideration means you didn’t get any benefit from the creditor card because you did
+    not actually use or receive the things purchased. The questions below ask about identity theft and
+    whether you or someone you opened the account for actually used the account.
+  source_index: 740
+- text: Use the identity theft answer already collected
+  source_index: 741
+- text: 'If the user reported suspected identity theft:'
+  source_index: 742
+  screen_footnotes:
+  - '142'
+- text: This defense may apply if someone stole your identity to open this account or buy things using
+    your card.
+  source_index: 743
+- text: Earlier, you said that someone may have stolen your identity to create this debt.
+  source_index: 744
+- text: Many people in this situation raise this defense.
+  source_index: 745
+- text: Record the user’s checkbox choice.
+  source_index: 746
+- text: Continue to Confirm selections. Skip the card-use questions below.
+  source_index: 747
+- text: Card use questions
+  source_index: 748
+- text: 'If the identity theft answer is No:'
+  source_index: 749
+- text: 'Ask:'
+  source_index: 750
+- text: Did you ever use the card yourself?
+  source_index: 751
+  screen_footnotes:
+  - '143'
+- text: 'If Yes:'
+  source_index: 752
+  screen_footnotes:
+  - '144'
+- text: This defense does not apply if you used the card.
+  source_index: 753
+- text: You said you’ve used the card.
+  source_index: 754
+- text: Many people in this situation skip this defense.
+  source_index: 755
+- text: Record the user’s checkbox choice.
+  source_index: 756
+- text: 'If No:'
+  source_index: 757
+- text: You said you have not used this card.
+  source_index: 758
+- text: Go to “Account opened for another intended user.”
+  source_index: 759
+- text: Account opened for another intended user
+  source_index: 760
+- text: 'Ask:'
+  source_index: 761
+- text: Did you open the account explicitly for another person who used it?
+  source_index: 762
+  screen_footnotes:
+  - '145'
+- text: 'If the account was opened for another intended user:'
+  source_index: 763
+  screen_footnotes:
+  - '146'
+- text: This defense does not apply if you or an intended user actually used the card.
+  source_index: 764
+- text: You said someone that you opened the account for actually used the card.
+  source_index: 765
+- text: Many people in this situation skip this defense.
+  source_index: 766
+- text: Record the user’s checkbox choice.
+  source_index: 767
+- text: 'If the account was not opened for another intended user:'
+  source_index: 768
+  screen_footnotes:
+  - '147'
+- text: This defense may apply if neither you nor intended users actually used the card.
+  source_index: 769
+- text: You said you didn’t use the card and that neither did any intended users you had in mind when
+    you opened the account.
+  source_index: 770
+- text: Many people in this situation raise this defense.
+  source_index: 771
+- text: Record the user’s checkbox choice.
+  source_index: 772
+- text: Confirm selections. If identity theft or a card-use answer remains uncertain, use Clarify an unresolved
+    answer.
+  source_index: 773
+- text: 15 Accord and Satisfaction
+  source_index: 774
+- text: General explanation show to everyone
+  source_index: 775
+  screen_footnotes:
+  - '148'
+- text: 'This defense involves an agreement to settle the debt:'
+  source_index: 776
+- text: 'Accord: [PLAINTIFF] agreed to accept a different payment or something else to settle the debt.'
+  source_index: 777
+  list_level: 0
+  list_format: bullet
+- text: 'Satisfaction: You did what was agreed, and [PLAINTIFF] accepted it.'
+  source_index: 778
+  list_level: 0
+  list_format: bullet
+- text: If [PLAINTIFF] has already agreed to a repayment plan, they should not be able to sue you.
+  source_index: 779
+- text: Ask about an existing settlement agreement
+  source_index: 780
+- text: 'If the user is not working with a debt consolidation company:'
+  source_index: 781
+  screen_footnotes:
+  - '149'
+- text: 'Ask:'
+  source_index: 782
+- text: Are you following an existing agreement with [PLAINTIFF] to settle this debt?
+  source_index: 783
+  screen_footnotes:
+  - '150'
+- text: 'If yes:'
+  source_index: 784
+  screen_footnotes:
+  - '151'
+- text: This defense may apply if you have an agreement with the plaintiff to settle this debt and you
+    are following it.
+  source_index: 785
+- text: You said that an agreement with [PLAINTIFF] exists to settle this debt and that you are following
+    it.
+  source_index: 786
+- text: Many people in this situation raise this defense.
+  source_index: 787
+- text: Record the user’s checkbox choice.
+  source_index: 788
+- text: 'If no:'
+  source_index: 789
+  screen_footnotes:
+  - '152'
+- text: This defense only applies if you are following an existing agreement with the plaintiff to settle
+    this debt.
+  source_index: 790
+- text: You said that you aren’t following an existing agreement with [PLAINTIFF] to settle this debt.
+  source_index: 791
+- text: Many people in this situation skip this defense.
+  source_index: 792
+- text: Record the user’s checkbox choice.
+  source_index: 793
+- text: 'If the user is working with a debt consolidation company:'
+  source_index: 794
+  screen_footnotes:
+  - '153'
+- text: Are you or the debt consolidation company following an existing agreement with [PLAINTIFF] to
+    settle this debt?
+  source_index: 795
+  screen_footnotes:
+  - '154'
+- text: 'If yes:'
+  source_index: 796
+  screen_footnotes:
+  - '155'
+- text: This defense may apply if you or your debt consolidation company are following an existing agreement
+    with the plaintiff to settle this debt.
+  source_index: 797
+- text: You said that you or your debt consolidation company are following an existing agreement with
+    [PLAINTIFF] to settle this debt.
+  source_index: 798
+- text: Many people in this situation raise this defense.
+  source_index: 799
+- text: Record the user’s checkbox choice.
+  source_index: 800
+- text: 'If no:'
+  source_index: 802
+  screen_footnotes:
+  - '156'
+- text: This defense only applies if you or your debt consolidation company are following an existing
+    agreement with the plaintiff to settle this debt.
+  source_index: 803
+- text: You said that you and your debt consolidation company aren’t following an existing agreement with
+    [PLAINTIFF] to settle this debt.
+  source_index: 804
+- text: Many people in this situation skip this defense.
+  source_index: 805
+- text: Record the user’s checkbox choice.
+  source_index: 806
+- text: 'If Not sure:'
+  source_index: 808
+- text: Clarify an unresolved answer.
+  source_index: 809
+- text: You’re not sure whether an agreement with [PLAINTIFF] exists or is being followed. A settlement
+    letter, payment history, or confirmation from the debt consolidation company may help clarify this.
+  source_index: 810
+- text: Continue to Confirm selections.
+  source_index: 811
+- text: 16 Excuse or Breach of Contract
+  source_index: 813
+- text: General explanation show to everyone
+  source_index: 814
+  screen_footnotes:
+  - '157'
+- text: This defense concerns whether [PLAINTIFF] failed to follow your credit agreement. It applies only
+    if [PLAINTIFF] is suing under breach of contract.
+  source_index: 815
+- text: For example, [PLAINTIFF] may have failed to credit payments or follow an agreed change to the
+    account.
+  source_index: 816
+- text: The questions below also ask about unauthorized changes, credit insurance benefits, and the handling
+    of financial hardship.
+  source_index: 817
+- text: Use the claim type already collected
+  source_index: 818
+- text: 'If the complaint includes Common Counts alone:'
+  source_index: 819
+  screen_footnotes:
+  - '158'
+  - '159'
+- text: '[PLAINTIFF] did not sue for breach of contract.'
+  source_index: 820
+- text: This defense only applies to a complaint for breach of contract.
+  source_index: 821
+- text: Finish this defense.
+  source_index: 822
+- text: Explain each nested checkbox separately
+  source_index: 823
+- text: 'First nested checkbox — Terms changed without consent:'
+  source_index: 825
+- text: 'Ask:'
+  source_index: 826
+- text: Did [PLAINTIFF] change the terms of the contract without your permission?
+  source_index: 827
+  screen_footnotes:
+  - '160'
+- text: 'If plaintiff changed contract terms without permission:'
+  source_index: 828
+  screen_footnotes:
+  - '161'
+- text: This argument may apply if the plaintiff changed the contract terms without your permission.
+  source_index: 829
+- text: You said that [PLAINTIFF] changed the contract terms without your permission.
+  source_index: 830
+- text: Many people in this situation raise this argument.
+  source_index: 831
+- text: Record the user’s checkbox choice.
+  source_index: 832
+- text: 'Second nested checkbox — Payments were not credited:'
+  source_index: 833
+  screen_footnotes:
+  - '162'
+- text: This argument may apply if the plaintiff did not give you credit for payments that you made.
+  source_index: 834
+- text: For example, plaintiffs sometimes miscalculate part of the debt in ways that are not obvious from
+    the complaint.
+  source_index: 835
+- text: Many people in this situation raise this argument in case this scenario applies.
+  source_index: 836
+- text: Record the user’s checkbox choice.
+  source_index: 837
+- text: 'Third nested checkbox — An agreed change was not honored:'
+  source_index: 838
+- text: 'Ask:'
+  source_index: 839
+- text: Did [PLAINTIFF] agree to change the original contract, but is not honoring the new agreement?
+  source_index: 840
+  screen_footnotes:
+  - '163'
+- text: 'If plaintiff is not honoring amended contract:'
+  source_index: 841
+  screen_footnotes:
+  - '164'
+- text: This argument may apply if the plaintiff agreed to change the original contract, but is not honoring
+    the new agreement.
+  source_index: 842
+- text: You said that [PLAINTIFF] has agreed to accept to change the original contract, but is not honoring
+    the new agreement.
+  source_index: 843
+- text: Many people in this situation raise this argument.
+  source_index: 844
+- text: Record the user’s checkbox choice.
+  source_index: 845
+- text: 'Fourth nested checkbox — Credit insurance payments were not made:'
+  source_index: 847
+- text: 'Ask:'
+  source_index: 848
+- text: Did [PLAINTIFF] fail to make payments under a credit insurance plan you purchased for the account?
+  source_index: 849
+  screen_footnotes:
+  - '165'
+- text: 'If plaintiff failed to make payments under purchased insurance plan:'
+  source_index: 850
+  screen_footnotes:
+  - '166'
+- text: This argument may apply if the plaintiff has failed to make payments under an insurance plan you
+    purchased.
+  source_index: 851
+- text: You said that [PLAINTIFF] has failed to make payments under an insurance plan you purchased.
+  source_index: 852
+- text: Many people in this situation raise this argument.
+  source_index: 853
+- text: Record the user’s checkbox choice.
+  source_index: 854
+- text: 'Fifth nested checkbox — Unreasonable accommodation of the user’s financial situation:'
+  source_index: 855
+  screen_footnotes:
+  - '167'
+- text: The implied warranty of good faith and fair dealing requires that [PLAINTIFF] act reasonably.
+  source_index: 856
+- text: This is a broad defense that many people check off because of a policy argument that it isn’t
+    reasonable for banks and debt buyers to collect from people who can’t afford to pay back debts.
+  source_index: 857
+- text: Many people in this situation raise this argument.
+  source_index: 858
+- text: Record the user’s checkbox choice.
+  source_index: 859
+- text: Confirm selections. For any unclear answers, go to Clarify an unresolved answer.
+  source_index: 861
+- text: 17 Capacity
+  source_index: 862
+- text: General explanation show to everyone
+  source_index: 863
+  screen_footnotes:
+  - '168'
+- text: 'This defense may apply if, when you opened the account:'
+  source_index: 864
+- text: You were under 18; or
+  source_index: 865
+  list_level: 0
+  list_format: bullet
+- text: A mental condition kept you from understanding the agreement or what it would mean for you.
+  source_index: 866
+  list_level: 0
+  list_format: bullet
+- text: Before sharing information about a mental condition, note that other people may be able to see
+    it in court records.
+  source_index: 867
+- text: Restate the account opening date
+  source_index: 868
+  screen_footnotes:
+  - '169'
+- text: 'If an opening date is found in the complaint:'
+  source_index: 869
+- text: According to the complaint, this account was opened on [OPEN.DATE].
+  source_index: 870
+- text: If that date is incorrect, use the date you believe you actually entered the agreement when answering
+    the following questions.
+  source_index: 871
+- text: 'If no opening date is found in the complaint:'
+  source_index: 872
+- text: The complaint did not appear to include the date this account was opened. Try to remember when
+    you opened the account.
+  source_index: 873
+- text: The following questions concern your age and ability to understand the agreement when you entered
+    it.
+  source_index: 874
+- text: Ask about age at the time of the agreement
+  source_index: 875
+- text: 'Ask:'
+  source_index: 876
+- text: Were you under 18 when you opened this account?
+  source_index: 877
+  screen_footnotes:
+  - '170'
+- text: 'If the user was under 18:'
+  source_index: 878
+  screen_footnotes:
+  - '171'
+- text: This defense may apply if you were under 18 when you opened the account.
+  source_index: 879
+- text: You said that you were under 18 when you opened this account.
+  source_index: 880
+- text: Many people in this situation raise this defense.
+  source_index: 881
+- text: Record the user’s checkbox choice.
+  source_index: 882
+- text: Skip the mental condition questions below.
+  source_index: 883
+- text: Ask about understanding the agreement
+  source_index: 884
+- text: 'Ask:'
+  source_index: 885
+- text: At the time you entered the contract, did a mental condition prevent you from understanding the
+    agreement or its consequences?
+  source_index: 886
+  screen_footnotes:
+  - '172'
+- text: 'If Yes:'
+  source_index: 887
+- text: 'Ask:'
+  source_index: 888
+- text: Would you be willing to share your mental condition with the court, knowing that the information
+    may become part of the public record?
+  source_index: 889
+  screen_footnotes:
+  - '173'
+- text: 'If willing to share:'
+  source_index: 890
+  screen_footnotes:
+  - '174'
+- text: If you share your mental condition with the court, it may become a public record.
+  source_index: 891
+- text: You said that you could not understand the agreement or its consequences when you entered it,
+    and that you are willing to share this with the court.
+  source_index: 892
+- text: Many people in this situation raise this defense.
+  source_index: 893
+- text: Record the user’s checkbox choice.
+  source_index: 894
+- text: 'If unwilling:'
+  source_index: 895
+  screen_footnotes:
+  - '175'
+- text: If you share your mental condition with the court, it may become a public record.
+  source_index: 896
+- text: You said that you could not understand the agreement or its consequences when you entered it,
+    but that you do not want to share this information with the court.
+  source_index: 897
+- text: Many people in this situation skip this defense.
+  source_index: 898
+- text: Record the user’s checkbox choice.
+  source_index: 899
+- text: Complete the applicable outcomes
+  source_index: 901
+- text: 'If either the age answer OR the mental-capacity answer is Not sure:'
+  source_index: 902
+- text: Clarify an unresolved answer.
+  source_index: 903
+- text: You’re not sure about your age or ability to understand the agreement at the time.
+  source_index: 904
+- text: Clinic staff can help you discuss what information may be relevant.
+  source_index: 905
+- text: 'If the user was at least 18 AND reports no inability to understand the agreement:'
+  source_index: 906
+  screen_footnotes:
+  - '176'
+- text: This defense does not apply if you were at least 18 and were in a mental state to understand the
+    agreement when you made it.
+  source_index: 907
+- text: You said that you were at least 18 and could understand the agreement when you made it.
+  source_index: 908
+- text: Many people in this situation skip this defense.
+  source_index: 909
+- text: Record the user’s checkbox choice.
+  source_index: 910
+- text: Confirm selections.
+  source_index: 911
+- text: 18 Waiver
+  source_index: 912
+- text: General explanation show to everyone
+  source_index: 913
+  screen_footnotes:
+  - '177'
+- text: 'Waiver is a defense that may apply if the original creditor allowed you to change a term of the
+    agreement while the account was still open, such as:'
+  source_index: 914
+- text: pay late without charging late fees; or
+  source_index: 915
+  list_level: 0
+  list_format: bullet
+- text: skip payments without penalty
+  source_index: 916
+  list_level: 0
+  list_format: bullet
+- text: Show the plaintiff type restatement
+  source_index: 917
+- text: 'If the plaintiff is a debt buyer:'
+  source_index: 918
+  screen_footnotes:
+  - '178'
+- text: '[PLAINTIFF] is suing over an account originally held by [ORIGINAL.CREDITOR], the original creditor.'
+  source_index: 919
+- text: The question below concerns [ORIGINAL.CREDITOR]’s handling of payments.
+  source_index: 920
+- text: 'If the plaintiff is the original creditor:'
+  source_index: 921
+  screen_footnotes:
+  - '179'
+- text: '[PLAINTIFF] is the original creditor for this account.'
+  source_index: 922
+- text: Ask about payments without penalties
+  source_index: 923
+- text: 'Ask:'
+  source_index: 924
+- text: Did you skip or delay a payment to the original creditor without penalties like late fees?
+  source_index: 925
+  screen_footnotes:
+  - '180'
+- text: 'If Yes:'
+  source_index: 926
+  screen_footnotes:
+  - '181'
+- text: This defense may apply if you skipped or delayed a payment to the original creditor without penalties
+    like late fees.
+  source_index: 927
+- text: You said that you skipped or delayed a payment to the original creditor without penalties like
+    late fees.
+  source_index: 928
+- text: Many people in this situation raise this defense.
+  source_index: 929
+- text: Record the user’s checkbox choice.
+  source_index: 930
+- text: 'If No:'
+  source_index: 931
+  screen_footnotes:
+  - '182'
+- text: This defense only applies if you skipped or delayed a payment to the original creditor without
+    penalties like late fees.
+  source_index: 932
+- text: You said that you did not skip or delay a payment to the original creditor without penalties like
+    late fees.
+  source_index: 933
+- text: Many people in this situation skip this defense.
+  source_index: 934
+- text: Record the user’s checkbox choice.
+  source_index: 935
+- text: 'If Not sure:'
+  source_index: 936
+- text: Clarify an unresolved answer.
+  source_index: 937
+- text: You’re not sure how [ORIGINAL.CREDITOR] handled missed or late payments. Account statements and
+    messages about payment arrangements or fees may help clarify this.
+  source_index: 938
+- text: Confirm selections.
+  source_index: 939
+- text: 19 Oral Modification
+  source_index: 941
+- text: General explanation show to everyone
+  source_index: 942
+  screen_footnotes:
+  - '183'
+- text: An oral modification is an agreement made by speaking, rather than in writing, to change an existing
+    contract. For example, you and [PLAINTIFF] may have agreed by phone to different payment amounts or
+    due dates.
+  source_index: 943
+- text: This defense may apply if the lawsuit relies on the original terms even though you agreed to a
+    change.
+  source_index: 944
+- text: Ask about an agreement made by speaking
+  source_index: 946
+- text: 'Ask:'
+  source_index: 947
+- text: Did you and [PLAINTIFF] agree by speaking, such as during a phone call, to change the original
+    contract?
+  source_index: 948
+  screen_footnotes:
+  - '184'
+- text: 'If Yes:'
+  source_index: 949
+  screen_footnotes:
+  - '185'
+- text: This defense may apply if you and the plaintiff agreed to change the original contract during
+    a conversation.
+  source_index: 950
+- text: You said that you and [PLAINTIFF] agreed to change the original contract during a conversation.
+  source_index: 951
+- text: Many people in this situation raise this defense.
+  source_index: 952
+- text: Record the user’s checkbox choice.
+  source_index: 953
+- text: 'If No:'
+  source_index: 954
+  screen_footnotes:
+  - '186'
+- text: This defense only applies if you and the plaintiff agreed to change the original contract during
+    a conversation.
+  source_index: 955
+- text: You said that you and [PLAINTIFF] did not agree to change the original contract during a conversation.
+  source_index: 956
+- text: Many people in this situation skip this defense.
+  source_index: 957
+- text: Record the user’s checkbox choice.
+  source_index: 958
+- text: 'If Not sure:'
+  source_index: 959
+- text: Clarify an unresolved answer.
+  source_index: 960
+- text: You’re not sure whether [PLAINTIFF] agreed to a change during a conversation. Notes of the call,
+    a confirmation message, or payments made under the changed terms may help clarify what was agreed.
+  source_index: 961
+- text: Confirm selections.
+  source_index: 962
+- text: 20 Tender of Payment
+  source_index: 964
+- text: General explanation show to everyone
+  source_index: 965
+  screen_footnotes:
+  - '187'
+- text: This defense may apply if you tried to make a payment to [PLAINTIFF], but [PLAINTIFF] refused
+    to accept it.
+  source_index: 966
+- text: 'If the user previously reported a declined settlement offer before suit:'
+  source_index: 967
+  screen_footnotes:
+  - '188'
+- text: Earlier, you said that [PLAINTIFF] declined a settlement offer before suing.
+  source_index: 968
+- text: The question below asks separately whether [PLAINTIFF] refused a payment you tried to make.
+  source_index: 969
+- text: Ask about a refused payment
+  source_index: 970
+- text: 'Ask:'
+  source_index: 971
+- text: Did you try to make a payment to [PLAINTIFF] that [PLAINTIFF] refused to accept?
+  source_index: 972
+  screen_footnotes:
+  - '189'
+- text: 'If Yes:'
+  source_index: 973
+  screen_footnotes:
+  - '190'
+- text: This defense may apply if you tried to make a payment and the plaintiff refused to accept it.
+  source_index: 974
+- text: You said that you tried to make a payment and [PLAINTIFF] refused to accept it.
+  source_index: 975
+- text: Many people in this situation raise this defense.
+  source_index: 976
+- text: Record the user’s checkbox choice.
+  source_index: 977
+- text: 'If No:'
+  source_index: 978
+  screen_footnotes:
+  - '191'
+- text: This defense may apply if you tried to make a payment and the plaintiff refused to accept it.
+  source_index: 979
+- text: You haven’t identified a payment that you tried to make and [PLAINTIFF] refused to accept.
+  source_index: 980
+- text: Many people in this situation skip this defense.
+  source_index: 981
+- text: Record the user’s checkbox choice.
+  source_index: 982
+- text: 'If Not sure:'
+  source_index: 983
+- text: Clarify an unresolved answer.
+  source_index: 984
+- text: 'You’re not sure if [PLAINTIFF] refused a payment you tried to make. You may want to check if
+    you have any documents showing that you tried to pay, such as:'
+  source_index: 985
+- text: bank statements
+  source_index: 986
+  list_level: 0
+  list_format: bullet
+- text: returned checks or payments
+  source_index: 987
+  list_level: 0
+  list_format: bullet
+- text: letters, emails, or text messages showing the payment was refused; or
+  source_index: 988
+  list_level: 0
+  list_format: bullet
+- text: notes about when and how you tried to pay
+  source_index: 989
+  list_level: 0
+  list_format: bullet
+- text: Confirm selections.
+  source_index: 990
+- text: 21 Violation of Civil Code Section 1632 Regarding Language
+  source_index: 992
+- text: General explanation show to everyone
+  source_index: 993
+  screen_footnotes:
+  - '192'
+- text: If you opened the credit card account with [PLAINTIFF] in another language, California law requires
+    [PLAINTIFF] to provide a written translation of the agreement terms in that language.
+  source_index: 994
+- text: '[PLAINTIFF] must provide the required translation generally before the contract is signed.'
+  source_index: 995
+- text: This defense may apply if you opened the account speaking a language other than English and the
+    credit agreement provided to you was only in English.
+  source_index: 996
+- text: Use the primary language already collected
+  source_index: 997
+- text: 'If the user’s primary language is English:'
+  source_index: 998
+  screen_footnotes:
+  - '193'
+  - '194'
+- text: This defense may not apply if your primary language is English.
+  source_index: 999
+- text: You said that your primary language is English.
+  source_index: 1000
+- text: Many people in this situation skip this defense.
+  source_index: 1001
+- text: Finish this defense.
+  source_index: 1002
+- text: 'If the user’s primary language is known and is not English:'
+  source_index: 1003
+- text: You said that your primary language is [LANGUAGE].
+  source_index: 1004
+- text: Ask about the language used to negotiate
+  source_index: 1005
+- text: 'Ask:'
+  source_index: 1006
+- text: Did you apply for the credit card in [LANGUAGE]?
+  source_index: 1007
+  screen_footnotes:
+  - '195'
+- text: 'If No:'
+  source_index: 1008
+  screen_footnotes:
+  - '196'
+- text: This defense may not apply if you did not apply for the credit card in your primary language.
+  source_index: 1009
+- text: You said that you did not apply for the credit card in your primary language, [LANGUAGE].
+  source_index: 1010
+- text: Many people in this situation skip this defense.
+  source_index: 1011
+- text: Finish this defense.
+  source_index: 1012
+- text: 'If Yes:'
+  source_index: 1014
+- text: 'Ask:'
+  source_index: 1015
+- text: Did the original creditor give you the credit card agreement in [LANGUAGE] before you signed?
+  source_index: 1016
+  screen_footnotes:
+  - '197'
+- text: 'If the required translation was not provided:'
+  source_index: 1017
+  screen_footnotes:
+  - '198'
+- text: This defense may apply if the original creditor did not give you a credit card agreement in your
+    primary language.
+  source_index: 1018
+- text: 'You said that:'
+  source_index: 1019
+- text: your primary language is [LANGUAGE]
+  source_index: 1020
+  list_level: 0
+  list_format: bullet
+- text: the agreement was mostly discussed in [LANGUAGE]
+  source_index: 1021
+  list_level: 0
+  list_format: bullet
+- text: you were not given the agreement or translation in that language before signing
+  source_index: 1022
+  list_level: 0
+  list_format: bullet
+- text: Many people in this situation raise this defense.
+  source_index: 1023
+- text: Record the user’s checkbox choice.
+  source_index: 1024
+- text: 'If it was provided:'
+  source_index: 1025
+  screen_footnotes:
+  - '199'
+- text: This defense only applies if the original creditor did not give you a credit card agreement in
+    your primary language.
+  source_index: 1026
+- text: You said [ORIGINAL.CREDITOR] gave you a credit card agreement in your primary language, [LANGUAGE],
+    before you signed.
+  source_index: 1027
+- text: Many people in this situation skip this defense.
+  source_index: 1028
+- text: Record the user’s checkbox choice.
+  source_index: 1029
+- text: 'If either the negotiation-language answer OR the translation answer is Not sure:'
+  source_index: 1030
+- text: Clarify an unresolved answer.
+  source_index: 1031
+- text: You’re not sure what language was used when you opened the account  or whether a translation was
+    provided. Copies of the agreement and messages from when you opened the account may help clarify this.
+  source_index: 1032
+- text: Confirm selections.
+  source_index: 1033
+- text: Common questions
+  source_index: 1035
+- text: Should I call the original creditor to negotiate?
+  source_index: 1036
+  list_level: 0
+  list_format: bullet
+- text: 'No, call their lawyer: contact info is on the summons and complaint'
+  source_index: 1037
+  list_level: 1
+  list_format: bullet
+- text: How many copies should I make of my forms?
+  source_index: 1038
+  list_level: 0
+  list_format: bullet
+- text: Original answer + copy, proof of service, fee waiver → court, who will give you back an answer
+    copy
+  source_index: 1039
+  list_level: 1
+  list_format: bullet
+- text: Mail copy of answer
+  source_index: 1040
+  list_level: 1
+  list_format: bullet
+- text: 'For litigant: copy of answer, fee waiver, proof of service'
+  source_index: 1041
+  list_level: 1
+  list_format: bullet
+- text: Should I check attorney's fees in the prayer section even if I'm not sure I'll win?
+  source_index: 1042
+  list_level: 0
+  list_format: bullet
+- text: 'Yes: it''s important to preserve your defenses and options'
+  source_index: 1043
+  list_level: 1
+  list_format: bullet
+- text: What if I can't get in touch with the lawyer for my debt collector?
+  source_index: 1044
+  list_level: 0
+  list_format: bullet
+- text: Keep calling - it can take several attempts to contact them. If you can, send an email as well
+    so you have written proof of your attempts to contact them.
+  source_index: 1045
+  list_level: 1
+  list_format: bullet
+- text: Which window do I go to?
+  source_index: 1046
+  list_level: 0
+  list_format: bullet
+- text: For Chatsworth - Windows 10 or 11, says “Limited Civil and Small Claims” above the window. They
+    will stamp and give you the answer copy, and take the answer original and fee waiver.
+  source_index: 1047
+  list_level: 1
+  list_format: bullet
+screen_headers:
+  '10': Do you want to raise a Statute of Limitations defense?
+  '1': Statute of Limitations
+  '6': Do you agree that your last payment date was [LAST.PAYMENT.DATE]?
+  '2': Do you want to check off the Statute of Limitations checkbox?
+  '8': Was your last payment after [COMPLAINT.DATE - 1 year]?
+  '12': Do you want to raise a Statute of Limitations defense for California and Delaware written contracts?
+  '0': Ready to return to the pending question?
+  '16': Ambiguity
+  '84': Laches
+  '85': Are you locked out of your online portal?
+  '86': Are you reliant only on [PLAINTIFF]’s provided statements (as opposed to having your own copies
+    of your account statements)?
+  '87': Would you have difficulty finding information that you used to have about your accounts because
+    [PLAINTIFF] waited too long to sue?
+  '88': Do you want to raise a Laches defense?
+  '89': Do you want to raise a Laches defense?
+  '90': Fraud, Misrepresentation, and Concealment
+  '91': Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+  '92': Did [PLAINTIFF] give you false information or leave out important information about this account,
+    such as fees?
+  '93': Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+  '96': Fraud, Misrepresentation, and Concealment does not apply
+  '97': Failure to Mitigate
+  '99': Did [PLAINTIFF] sue after rejecting a settlement offer from you?
+  '105': Did [PLAINTIFF] sue after declining a settlement offer made by you or the debt consolidation
+    company?
+  '111': Common Counts Only
+  '112': Plaintiff is suing for Breach of Contract only
+  '114': Do you want to argue that [PLAINTIFF] did not give you credit for payments that you made?
+  '115': Did plaintiff agree to accept a lower payment, but is now asking for more than agreed on?
+  '116': Do you want to argue that [PLAINTIFF] agreed to accept a lower payment, but is now asking for
+    more than agreed upon?
+  '118': Did plaintiff fail to make payments under the insurance plan you purchased?
+  '119': Do you want to argue that [PLAINTIFF] failed to make payments under an insurance plan you purchased?
+  '121': Do you want to argue that someone may have stolen your identity to create this debt?
+  '123': Do you want to argue that [PLAINTIFF] or someone else gave you false information or hid important
+    facts about this account?
+  '125': Unconscionable Contract
+  '126': Rescission
+  '128': Did you request to close your account before you stopped making payments?
+  '131': Did you or the debt consolidation company request to close your account before you stopped making
+    payments?
+  '134': Did [ORIGINAL.CREDITOR] refuse to grant your request to close the account?
+  '135': Do you want to raise a Rescission defense?
+  '136': Do you want to raise a Rescission defense?
+  '129': Do you want to skip a Rescission defense?
+  '132': Do you want to skip a Rescission defense?
+  '138': Did [ORIGINAL.CREDITOR] refuse to grant a request by you or your debt consolidation company to
+    close the account?
+  '139': Do you want to raise a Rescission defense?
+  '140': Do you want to raise a Rescission defense?
+  '141': Lack of Consideration
+  '142': Do you want to raise a Lack of Consideration defense?
+  '143': Did you ever use the card yourself?
+  '144': Do you want to skip a Lack of Consideration defense?
+  '145': Did you open the account explicitly for another person to use?
+  '146': Do you want to raise a Lack of Consideration defense?
+  '147': Do you want to raise a Lack of Consideration defense?
+  '148': Accord and Satisfaction
+  '150': Are you following an existing agreement with [PLAINTIFF] to settle this debt?
+  '151': Do you want to raise an Accord and Satisfaction defense?
+  '152': Do you want to raise an Accord and Satisfaction defense?
+  '154': Are you or your debt consolidation company following an existing agreement with [PLAINTIFF] to
+    settle this debt?
+  '155': Do you want to raise an Accord and Satisfaction defense?
+  '156': Do you want to raise an Accord and Satisfaction defense?
+  '157': Excuse or Breach of Contract
+  '158': Plaintiff is suing for Common Counts only
+  '160': Did [PLAINTIFF] change the terms of the contract without your permission?
+  '161': Do you want to argue that [PLAINTIFF] changed the terms of the contract without your permission?
+  '162': Do you want to argue that [PLAINTIFF] did not give you credit for payments that you made?
+  '163': Did [PLAINTIFF] agree to change the original contract, but is not honoring the new agreement?
+  '164': Do you want to argue that [PLAINTIFF] agreed to a change to the contract, but isn’t honoring
+    the new agreement?
+  '166': Do you want to argue that [PLAINTIFF] failed to make payments under an insurance plan you purchased?
+  '165': Did [PLAINTIFF] fail to make payments under a credit insurance plan you purchased for the account?
+  '167': Do you want to argue that [PLAINTIFF] did not reasonably accommodate your financial situation?
+  '168': Capacity
+  '169': Account opening date
+  '170': Were you under 18 when you opened this account?
+  '171': Do you want to raise a Capacity defense?
+  '172': At the time you entered the contract, did a mental condition prevent you from understanding the
+    agreement or its consequences?
+  '173': Would you be willing to share your mental condition with the court, knowing that the information
+    may become part of the public record?
+  '174': Do you want to raise a Capacity defense?
+  '175': Do you want to raise a Capacity defense?
+  '176': Do you want to skip a Capacity defense?
+  '177': Waiver
+  '180': Did you skip or delay a payment to the original creditor without penalties like late fees?
+  '181': Do you want to raise a Waiver defense?
+  '182': Do you want to raise a Waiver defense?
+  '183': Oral Modification
+  '184': Did you and [PLAINTIFF] agree by speaking, such as during a phone call, to change the original
+    contract?
+  '185': Do you want to raise an Oral Modification defense?
+  '186': Do you want to raise an Oral Modification defense?
+  '187': Tender of Payment
+  '189': Did you try to make a payment to [PLAINTIFF] that [PLAINTIFF] refused to accept?
+  '190': Do you want to raise a Tender of Payment defense?
+  '191': Do you want to raise a Tender of Payment defense?
+  '192': Violation of Civil Code Section 1632 Regarding Language
+  '193': Civil Code Section 1632 Regarding Language does not apply
+  '195': Did you apply for the credit card in [LANGUAGE]?
+  '196': Do you want to raise a defense under Civil Code Section Section 1632 Regarding Language?
+  '197': Did the original creditor give you the credit card agreement in [LANGUAGE] before you signed?
+  '198': Do you want to raise a defense under Civil Code Section Section 1632 Regarding Language?
+  '199': Do you want to raise a defense under Civil Code Section Section 1632 Regarding Language?
+  '100': Do you want to argue that [PLAINTIFF] declined your settlement offer before suing you?
+  '106': Do you want to argue that [PLAINTIFF] rejected your settlement offer before suing you?
+  '101': Do you want to argue that [PLAINTIFF] declined your settlement offer before suing you?
+  '107': Do you want to argue that [PLAINTIFF] rejected your settlement offer before suing you?
+  '102': Did [PLAINTIFF] try to call or email you to negotiate before suing?
+  '108': Did [PLAINTIFF] try to call or email you or the debt consolidation company to negotiate before
+    suing?
+  '103': Do you want to argue that [PLAINTIFF] did not try to negotiate with you before suing?
+  '104': Do you want to argue that [PLAINTIFF] did not try to negotiate with you before suing?
+  '109': Do you want to argue that [PLAINTIFF] did not try to negotiate with you before suing?
+  '110': Do you want to argue that [PLAINTIFF] did not try to negotiate with you before suing?
+  '17': Standing/Privity
+  '19': Do you want to argue that [PLAINTIFF] failed to claim ownership?
+  '21': Do you want to argue that [PLAINTIFF] failed to claim ownership?
+  '23': Do you want to argue that [PLAINTIFF] failed to provide proof of ownership?
+  '24': Do you want to raise a Standing/Privity defense?
+  '28': Failure to State a Cause of Action
+  '29': Debt Buyer Requirements to State a Cause of Action
+  '31': Original Creditor Requirements to State a Cause of Action
+  '33': Do you want to argue that [PLAINTIFF] failed to identify the original creditor?
+  '37': Do you want to argue that [PLAINTIFF] failed to claim ownership?
+  '41': Do you want to argue that [PLAINTIFF] failed to state the account opening date?
+  '44': Do you want to argue that [PLAINTIFF] failed to state both the last payment and breach date?
+  '49': Do you want to argue that [PLAINTIFF] failed to provide proof of ownership?
+  '51': Do you want to argue that [PLAINTIFF] failed to identify the original creditor?
+  '54': Do you want to argue that [PLAINTIFF] failed to claim ownership?
+  '58': Do you want to argue that [PLAINTIFF] failed to provide proof of ownership?
+  '60': Do you want to argue that [PLAINTIFF] sued for debt created after July 1, 2024?
+  '65': Mistake
+  '66': Identity Theft
+  '67': Did someone steal your card to make purchases without your permission?
+  '77': Wrong Party
+  '78': Do you want to raise a Wrong Party defense?
+  '26': Do you want to argue that [PLAINTIFF] failed to claim ownership?
+  '27': Do you want to argue that [PLAINTIFF] failed to provide proof of ownership?
+  '69': Raising an Identity Theft defense
+  '71': Raising an Identity Theft defense
+  '76': Raising an Identity Theft defense
+  '81': Raising a Wrong Party defense
+  '83': Raising a Wrong Party defense
+  '74': Raising an Identity Theft defense
+  '68': Do you want to raise an Identity Theft defense?
+  '70': Do you want to raise an Identity Theft defense?
+  '72': Do you want to raise an Identity Theft defense?
+  '79': Do you want to raise a Wrong Party defense?
+  '13': Do you want to raise a Statute of Limitations defense for oral contracts?
+  '117': Do you want to argue that [PLAINTIFF] agreed to accept a lower payment, but is now asking for
+    more than agreed upon?
+  '120': Do you want to argue that [PLAINTIFF] failed to make payments under an insurance plan you purchased?
+  '122': Do you want to argue that someone may have stolen your identity to create this debt?
+  '124': Do you want to argue that [PLAINTIFF] or someone else gave you false information or hid important
+    facts about this account?
+sol_source: docs/source-material/2026-12-13/2026.12.13 Affirmative-Defense-Scripts.docx
+sol_source_sha256: cc90c547ed5d946e366033983b6c72c737c512bf14e9e9ab235ff224cd667c20
+revision_source: docs/source-material/2026-12-13/2026.12.13 Affirmative-Defense-Scripts.docx
+revision_source_sha256: cc90c547ed5d946e366033983b6c72c737c512bf14e9e9ab235ff224cd667c20
+shared_source: docs/source-material/2026-12-13/2026.12.13 Affirmative-Defense-Scripts.docx
+shared_source_sha256: cc90c547ed5d946e366033983b6c72c737c512bf14e9e9ab235ff224cd667c20
+identity_source: docs/source-material/2026-12-13/2026.12.13 Affirmative-Defense-Scripts.docx
+identity_source_sha256: cc90c547ed5d946e366033983b6c72c737c512bf14e9e9ab235ff224cd667c20
+wrong_party_source: docs/source-material/2026-12-13/2026.12.13 Affirmative-Defense-Scripts.docx
+wrong_party_source_sha256: cc90c547ed5d946e366033983b6c72c737c512bf14e9e9ab235ff224cd667c20

@@ -53,7 +53,7 @@ def test_laches_explanation_has_its_own_page_before_screening():
         current=advance_updated(current,answer)
     assert current.current=='laches_decision'
     page=current.page()
-    assert page['title']=='Do you want to check off Laches?'
+    assert page['title']=='Do you want to raise a Laches defense?'
     assert 'Laches may apply if:' not in ' '.join(page['body'])
     assert page['answer_responses']['yes']==[]
     current=advance_updated(current,'yes')
@@ -68,9 +68,9 @@ def test_laches_general_explanation_is_shown_even_if_no_checkbox_is_offered():
     for answer in ['no','no','no']:
         current=advance_updated(current,answer)
     assert current.current=='laches_finish'
-    current=advance_updated(current,'continue')
+    current=advance_updated(current,'no')
     assert current.current==DEFENSES['laches']['summary']
-    assert current.page()['rows'][0]['status']=='Not offered on this path'
+    assert current.page()['rows'][0]['status']=='Not selected'
 
 
 @pytest.mark.parametrize('defense,question',[('mistake','mistake_decision'),('laches','laches')])

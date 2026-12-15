@@ -69,11 +69,14 @@ def test_word_revision_view_omits_deletions_moves_and_historical_formatting(tmp_
 
 def test_current_document_keeps_tracked_changes_and_metadata_uses_accepted_text():
     source = ROOT / CONTENT['source']
-    assert source.name == '2026.11.14 Affirmative-Defense-Scripts.docx'
+    assert source.name == '2026.12.14 Affirmative-Defense-Scripts.docx'
     assert hashlib.sha256(source.read_bytes()).hexdigest() == SOURCE_FORMATTING['source_sha256']
     with ZipFile(source) as document:
         xml = document.read('word/document.xml')
-    assert b'<w:ins ' in xml and b'<w:del ' in xml
+    assert b'<w:document' in xml
+    with ZipFile(ROOT / 'docs/source-material/2026-11-14/2026.11.14 Affirmative-Defense-Scripts.docx') as historical:
+        old_xml = historical.read('word/document.xml')
+    assert b'<w:ins ' in old_xml and b'<w:del ' in old_xml
     sol = CONTENT['nodes']['statute_of_limitations_intro']['explanation']
     assert 'Even if [PLAINTIFF] sued within the time limit' not in sol
     assert 'Consider raising this defense' in sol
@@ -104,17 +107,6 @@ def test_standing_original_creditor_has_explicit_main_choice_with_skip_guidance(
     assert current.session.checkbox_selections['standing_privity'] == {'main':'exclude'}
 
 
-@pytest.mark.parametrize('recognized', ['yes', 'no'])
-def test_identity_no_stolen_card_offers_an_explicit_choice_before_recognition(recognized):
-    current=reach(start('identity_theft',guided_recognize=recognized),'identity_stolen_card')
-    current=step(current,'no')
-    assert current.current=='identity_negative_choice'
-    assert not current.session.checkbox_selections
-    assert 'nobody stole your card' in ' '.join(current.page()['body'])
-    current=step(current,'no')
-    assert current.current==('identity_recognized_choice' if recognized=='yes' else 'identity_account_choice')
-
-
 def test_identity_uncertainty_is_not_no_and_returns_to_the_stolen_card_question():
     current = reach(start('identity_theft'), 'identity_stolen_card')
     current = step(current, 'unknown')
@@ -134,13 +126,11 @@ def test_identity_choice_is_explicit_and_clinic_notice_is_a_separate_screen(choi
         assert current.current=='identity_clinic_notice'
         assert 'ask clinic staff' in ' '.join(current.page()['body'])
         current=step(current)
-    assert current.current=='identity_recognized_choice'
-    assert current.session.checkbox_selections['identity_theft']['main']==('include' if choice=='yes' else 'exclude')
-    current=step(current,'no')
-    if choice=='yes':
-        assert current.current=='identity_recognized_notice'
-        current=step(current)
+        assert not any(a.node_id=='identity_recognized_choice' for a in current.history)
+    else:
+        assert current.current==DEFENSES['identity_theft']['summary']
     assert current.current==DEFENSES['identity_theft']['summary']
+    assert current.session.checkbox_selections['identity_theft']['main']==('include' if choice=='yes' else 'exclude')
     current=step(step(current))
     assert current.current==('wrong_party_identity_choice' if choice=='yes' else 'wrong_party_recognized_choice')
 
@@ -168,6 +158,49 @@ def test_cause_ownership_choices_apply_to_debt_buyers_only(creditor):
     assert 'cause_common_second_original' not in nodes
 
 
+@pytest.mark.parametrize('breach_choice', ['yes', 'no'])
+def test_both_suit_types_runs_breach_then_common_counts_before_confirming(breach_choice):
+    current = start('failure_to_state_cause', guided_suit_type='both')
+    current = reach(current, 'cause_common_first', {'cause_breach_first': breach_choice})
+    visited = [answer.node_id for answer in current.history]
+    assert visited.index('cause_breach_first') < visited.index('cause_breach_dates_choice')
+    assert 'cause_common_transition' not in visited
+    assert 'failure_to_state_cause_confirm' not in visited
+    current = step(current, 'yes')
+    current = reach(current, DEFENSES['failure_to_state_cause']['summary'])
+    selections = current.session.checkbox_selections['failure_to_state_cause']
+    assert (selections.get('breach_first') == 'include') == (breach_choice == 'yes')
+    assert selections['common_first'] == 'include'
+
+
+@pytest.mark.parametrize('payment, expected', [
+    ('2024-03-15', DEFENSES['failure_to_state_cause']['summary']),
+    ('2024-07-02', 'cause_recent_debt_choice'),
+])
+def test_normal_both_route_only_offers_applicable_common_counts_checks(tmp_path, payment, expected):
+    from fastapi.testclient import TestClient
+
+    history = [
+        answer.model_copy(update={'value': 'both'}) if answer.node_id == 'guided_suit_type' else answer
+        for answer in intake('original', payment=payment)
+    ]
+    current = reach(ClickthroughReview().replay(history), 'cause_breach_dates_choice')
+    module = runpy.run_path(str(ROOT / 'scripts/run_clickthrough.py'))
+    with TestClient(module['create_app'](collection_dir=tmp_path)) as client:
+        response = client.post('/api/advance', json={
+            'history': [answer.model_dump() for answer in current.history], 'value': 'yes',
+        })
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result['page']['node_id'] == expected
+        if expected == DEFENSES['failure_to_state_cause']['summary']:
+            assert any(row['id'] == 'breach_fourth' and row['checked'] for row in result['page']['rows'])
+        legacy_history = result['history'] + [{'node_id': 'cause_common_transition', 'value': 'continue'}]
+        replayed = client.post('/api/state', json={'history': legacy_history})
+        assert replayed.status_code == 200, replayed.text
+        assert replayed.json()['node_id'] == expected
+
+
 def test_common_counts_third_checkbox_combines_two_independent_write_in_reasons():
     current=start('failure_to_state_cause', guided_suit_type='common', guided_statement='no',
                   guided_ownership_proof='no', guided_payment_date='2024-07-02')
@@ -187,7 +220,7 @@ def test_common_counts_third_checkbox_combines_two_independent_write_in_reasons(
     assert len(row['write_in_reasons'])==2
     assert len({reason['edit_index'] for reason in row['write_in_reasons']})==2
     assert not any(r['id'] in {'common_third_ownership','common_third_recent_debt'} for r in rows)
-    assert len([r for r in current.review_answers('failure_to_state_cause') if r['node_id'] in {'cause_common_attachment_checkbox','cause_recent_debt_choice'}])==2
+    assert len([r for r in current.review_answers('failure_to_state_cause') if r['node_id'] in {'cause_common_attachment_checkbox','cause_recent_debt_choice'}])==0
 
 
 @pytest.mark.parametrize('payment,breach,offered', [('2024-07-01','missing',False),('2024-07-02','missing',True),('missing','2024-07-02',True)])
@@ -198,7 +231,7 @@ def test_common_counts_date_check_uses_either_complaint_date_and_strict_source_c
     assert (current.current=='cause_recent_debt_choice')==offered
     if offered:
         assert '[BREACH.DATE]' not in ' '.join(current.page()['body'])
-        assert '2024-07-02' in ' '.join(current.page()['body'])
+        assert 'July 2, 2024' in ' '.join(current.page()['body'])
 
 
 def test_unknown_complaint_fact_returns_to_intake_without_becoming_a_negative():
@@ -222,7 +255,8 @@ def test_common_counts_only_identity_option_depends_on_selection_not_suspicion()
             if current.current==DEFENSES['common_counts']['summary']:break
             current=step(current,'continue' if current.current in CONTINUE_PAGES else 'no')
         else:pytest.fail('Did not reach Common Counts review')
-        assert ('common_counts_fourth_checkbox' in visited)==(selected=='yes')
+        assert 'common_counts_fourth_checkbox' in visited
+        assert current.session.checkbox_selections['common_counts']['fourth']=='exclude'
 
 
 def test_old_collection_rows_survive_adding_four_defenses(tmp_path):
@@ -266,8 +300,8 @@ def test_identity_selection_edit_invalidates_wrong_party_and_common_counts_only_
     current=edit_review({},GuidedEditRequest(history=current.history,edit_index=index,value='no',debug_section='identity_theft'))
     current=reach(current,DEFENSES['common_counts']['summary'])
     assert current.session.checkbox_selections.get('wrong_party',{}).get('main')!='include'
-    assert current.session.checkbox_selections['common_counts'].get('fourth')!='include'
-    assert not any(a.node_id=='common_counts_fourth_checkbox' for a in current.history)
+    assert current.session.checkbox_selections['common_counts']['fourth']=='include'
+    assert any(a.node_id=='common_counts_fourth_checkbox' for a in current.history)
 
 
 def test_date_edit_removes_one_write_in_reason_but_keeps_the_shared_box_selected():
@@ -314,7 +348,7 @@ def test_browser_missing_original_creditor_and_shared_write_in_edit_controls():
     script=r'''
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const nodes=new Map();
-function make(){const n={children:[],listeners:{},validity:{valid:true},append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},addEventListener(k,f){this.listeners[k]=f},setAttribute(){},focus(){},close(){}};
+function make(){const n={children:[],listeners:{},validity:{valid:true},append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},addEventListener(k,f){this.listeners[k]=f},setAttribute(){},focus(){},showModal(){this.open=true},close(){this.open=false}};
 Object.defineProperty(n,'id',{set(id){this._id=id;nodes.set(id,this)},get(){return this._id}});return n}
 function node(id){if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)}
 const context=vm.createContext({
@@ -339,9 +373,14 @@ const table=vm.runInContext(`summaryTable({section:'Failure to State a Cause of 
 function all(n){return [n,...n.children.flatMap(all)]}
 const marks=all(table).filter(n=>(n.className||'').startsWith('selection-mark'));
 const buttons=all(table).filter(n=>n.textContent==='Change');
-assert.equal(marks.length,1);assert.equal(buttons.length,2);
+assert.equal(marks.length,1);assert.equal(buttons.length,1);
+assert.equal(all(table).some(n=>n.textContent==='No proof of plaintiff ownership'),false);
+buttons[0].onclick();
+assert.equal(node('checkbox-dialog').open,true);
+const choices=all(node('checkbox-choices')).filter(n=>n.textContent==='Change');
+assert.equal(choices.length,2);
 vm.runInContext('goto=(index)=>{globalThis.changedIndex=index}',context);
-buttons[0].onclick();assert.equal(context.changedIndex,3);buttons[1].onclick();assert.equal(context.changedIndex,8);
+choices[0].onclick();assert.equal(context.changedIndex,3);choices[1].onclick();assert.equal(context.changedIndex,8);
 '''
     result=subprocess.run(['node','-e',script],cwd=ROOT,capture_output=True,text=True)
     assert result.returncode==0,result.stderr

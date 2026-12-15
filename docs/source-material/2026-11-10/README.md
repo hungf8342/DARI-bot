@@ -24,7 +24,7 @@ Regenerate and check formatting metadata with:
 .venv/bin/python scripts/extract_script_formatting.py --check
 ```
 
-The current application uses the [accepted November 14 revisions](../2026-11.14/README.md)
+The current application uses the [accepted November 14 revisions](../2026-11-14/README.md)
 and includes all 21 defenses.
 
 The shared base tree and October 30 preliminary-intake source remain separate

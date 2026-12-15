@@ -10,6 +10,7 @@ from copy import deepcopy
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import re
 from typing import Any, Literal
 
 import yaml
@@ -32,6 +33,7 @@ COMPLETE = "guided_sol_complete"
 PRELIMINARY_SUMMARY = "guided_preliminary_summary"
 SOL_INTRO = "guided_sol_intro"
 LACHES_INTRO = "guided_laches_intro"
+DEBUG_FRAUD_JUMP = "debug_jump_to_fraud"
 DEFENSES = {
     DEFENSE: {"label": "Statute of Limitations", "number": 1, "summary": SUMMARY, "intro": SOL_INTRO},
     "ambiguity": {"label": "Ambiguity", "number": 2, "summary": AMBIGUITY_SUMMARY},
@@ -76,6 +78,8 @@ CONTINUE_PAGES.update(ACTION_SCREENS | PARENT_SCREENS.keys() | EXTRA_SCREENS.key
 with Path(__file__).with_name("intake_fields.yaml").open(encoding="utf-8") as _preliminary_file:
     PRELIMINARY = yaml.safe_load(_preliminary_file)
 PRELIMINARY_FIELDS = PRELIMINARY["fields"]
+with Path(__file__).with_name("interface_behavior.yaml").open(encoding="utf-8") as _interface_file:
+    INTERFACE = yaml.safe_load(_interface_file)
 YES_NO = [
     {"value": "yes", "label": "Yes"},
     {"value": "no", "label": "No"},
@@ -91,7 +95,7 @@ AMBIGUITY_BOX_LABELS = {"main": ("Ambiguity", "Main checkbox")}
 def _prototype_tree() -> TreeDefinition:
     """Validate source-specific patches against the shared base tree."""
     data = BASE_TREE.model_dump()
-    data["version"] = "2026.11.14+1-5.2026.11.15-v3+shared-identity-wrong-party-v4"
+    data["version"] = "2026-12-14"
     data["nodes"].extend(CONTENT.get("additional_nodes", []))
     for node in data["nodes"]:
         patch = CONTENT["nodes"].get(node["id"], {})
@@ -278,23 +282,79 @@ class ClickthroughReview:
         self.revision: GuidedRevision | None = None
         self.pending_preliminary_route: str | None = None
         self.calculations: dict[str, str] = {}
+        self.at_common_counts_handoff = False
 
     def replay(self, history: list[GuidedAnswer]) -> ClickthroughReview:
         for answer in history:
+            if self._replay_debug_fraud_jump(answer):
+                continue
             self._restore_separate_intro(answer)
+            self._restore_legacy_defense_page(answer)
             if answer.node_id != self.current and not self._legacy_intro(answer):
                 raise ValueError("These answers no longer match the current path. Return to the previous page.")
             self._apply_answer(answer)
             self.history.append(answer)
         return self
 
+    def _replay_debug_fraud_jump(self, answer: GuidedAnswer) -> bool:
+        if answer.node_id != DEBUG_FRAUD_JUMP:
+            return False
+        identity_choice = self.session.checkbox_selections.get("identity_theft", {}).get("main")
+        if (self.debug_section is None or not answer.automatic or answer.value != "continue"
+                or identity_choice not in {"include", "exclude"}
+                or any(item.node_id == DEBUG_FRAUD_JUMP for item in self.history)):
+            raise ValueError("This debug jump needs a recorded Identity Theft choice.")
+        self.notices = []
+        self.answer_response = []
+        self._start_defense("fraud")
+        self.history.append(answer)
+        return True
+
     def _restore_separate_intro(self, answer: GuidedAnswer) -> None:
-        # A previous presentation briefly omitted the Laches introduction.
-        # Replay those answers without changing their saved edit indices.
+        # Replay paths saved before the separate Laches introduction.
         if self.current == LACHES_INTRO and answer.node_id == TREE.node("laches_intro").next:
             self._apply_answer(GuidedAnswer(node_id=LACHES_INTRO, value="continue", automatic=True))
 
+    def _restore_legacy_defense_page(self, answer: GuidedAnswer) -> None:
+        """Replay an explicitly recorded page from the previous December 14 scripts."""
+        if answer.node_id == self.current:
+            return
+        facts = self.session.defense_answers
+        if (answer.node_id == DEFENSES["identity_theft"]["summary"] and answer.value == "continue"
+                and self.current == "identity_theft_decision"
+                and facts.get("identity_stolen_card") == "no"
+                and _condition(self.session, "rule:identity") != "yes"):
+            # A previously completed section can still replay its recorded summary.
+            self.current = answer.node_id
+            return
+        if self.current in {"guided_identity_theft_summary", "identity_theft_decision"}:
+            if (answer.node_id == "identity_negative_choice" and facts.get("identity_stolen_card") == "no"
+                    and "identity_theft_decision" not in facts):
+                self.current = "identity_negative_choice"
+            elif self.current == "guided_identity_theft_summary" and facts.get("identity_theft_decision") == "no":
+                recognized = script_fact(self.session, "field:RECOGNIZE")
+                previous_page = {"yes": "identity_recognized_choice", "no": "identity_account_choice",
+                                 "unknown": "identity_recognize_resolve"}[recognized]
+                if answer.node_id == previous_page:
+                    self.current = previous_page
+        elif self.current == "fraud_linked_decision" and answer.node_id == "fraud_decision":
+            self.current = "fraud_decision"
+        elif (self.current == "fraud_hidden_facts" and answer.node_id == "fraud_decision"
+              and _condition(self.session, "rule:identity") == "yes"):
+            self.current = "fraud_decision"
+        elif self.current == "fraud_decision":
+            if answer.node_id == "fraud_finish" and facts.get("fraud_hidden_facts") == "no":
+                self.current = "fraud_finish"
+            elif (answer.node_id == "fraud_hidden_facts" and "fraud_hidden_facts" not in facts
+                  and facts.get("identity_stolen_card") == "no"):
+                self._drain("fraud_creditor_type")
+        elif (self.current == "lack_of_consideration_decision" and answer.node_id == "consideration_used_card"
+              and facts.get("identity_stolen_card") == "no"):
+            self.current = "consideration_used_card"
+
     def _legacy_intro(self, answer: GuidedAnswer) -> bool:
+        if answer.node_id == "cause_common_transition":
+            return self.at_common_counts_handoff and answer.value == "continue"
         defense = INTRO_DEFENSES.get(answer.node_id)
         return (defense in PRESENTATION["explanation_on_question"] and answer.value == "continue"
                 and self.current == TREE.node(defense + "_intro").next)
@@ -309,7 +369,9 @@ class ClickthroughReview:
         if self._legacy_intro(answer):
             # Older saved paths included an extra introduction page. Its Continue
             # remains a harmless navigation record, not a new checkbox answer.
+            self.at_common_counts_handoff = False
             return
+        self.at_common_counts_handoff = False
         self.response_origin = self.current if self.current not in {*CONTINUE_PAGES, COMPLETE} else None
         self.answer_response = []
         self.moved_preamble = None
@@ -446,8 +508,6 @@ class ClickthroughReview:
             elif node in INTRO_DEFENSES:
                 if node == "guided_capacity_intro":
                     self.current = "guided_capacity_opening"
-                elif node == "guided_oral_modification_intro" and _condition(self.session, "answer:excuse_modified") == "yes":
-                    self.current = "guided_oral_modification_change"
                 else:
                     self._drain(INTRO_DEFENSES[node] + "_intro")
             elif node in ACTION_SCREENS:
@@ -484,6 +544,8 @@ class ClickthroughReview:
                 raise ValueError("Choose one of the answers shown on this page.")
             branch = value
             apply_interactive_branch(self.session, node, value, tree=TREE)
+            if node in {"fraud_linked_decision", "fraud_decision"} and value in {"yes", "no"}:
+                self.session.defense_open_questions.pop("fraud_decision_unresolved_issue", None)
         sync_combined_checkbox_choices(self.session, CONTENT["combined_checkbox_choices"])
         sync_checkbox_parents(self.session, CONTENT["checkbox_parents"], tree=TREE, defense=self._current_defense())
         self.notices = []
@@ -620,6 +682,8 @@ class ClickthroughReview:
             if definition.kind == "condition":
                 branch = _condition(self.session, definition.condition_key)
                 self.calculations[node_id] = branch
+                if node_id == "cause_after_breach" and branch == "both":
+                    self.at_common_counts_handoff = True
                 apply_interactive_branch(self.session, node_id, branch, tree=TREE)
                 node_id = TREE.route(node_id, branch)
             elif definition.kind == "action":
@@ -686,26 +750,23 @@ class ClickthroughReview:
         choices = self.session.checkbox_selections.get(defense, {})
         rows = []
         labels = BOX_LABELS if defense == DEFENSE else {"main": (DEFENSES[defense]["label"], "Main checkbox")}
-        if defense != DEFENSE:
-            for node in TREE.nodes:
-                for box in node.selection_checkboxes:
-                    if box.defense_id == defense:
-                        label = CONTENT["summary_labels"].get(defense, {}).get(box.checkbox_id, box.label)
-                        labels.setdefault(box.checkbox_id, (label, "Main checkbox" if box.checkbox_id == "main" else "Nested checkbox"))
+        if defense not in {DEFENSE, "failure_to_state_cause"}:
+            for key, label in CONTENT["summary_labels"].get(defense, {}).items():
+                labels[key] = (label, "Nested checkbox")
         if defense == "failure_to_state_cause":
             labels = {"main": (DEFENSES[defense]["label"], "Main checkbox")}
             for key in ("breach_parent", "breach_first", "breach_second", "breach_third", "breach_fourth", "breach_fifth",
                         "common_parent", "common_first", "common_second", "common_third"):
-                labels[key] = (CONTENT["summary_labels"][defense][key], "Nested checkbox")
+                labels[key] = (CONTENT["summary_labels"][defense][key], "Parent checkbox" if key.endswith("_parent") else "Nested checkbox")
         for box, (label, detail) in labels.items():
-            reasons = {"common_third_ownership", "common_third_recent_debt"}
-            if defense == "failure_to_state_cause" and box in reasons:
-                continue
-            index = next((i for i, answer in enumerate(self.history)
+            decisions = {answer.node_id: i for i, answer in enumerate(self.history)
                           if answer.node_id in TREE.node_map and any(
-                              (b.checkbox_id == box or (defense == "failure_to_state_cause" and box == "common_third" and b.checkbox_id in reasons))
-                              and b.defense_id == defense for b in TREE.node(answer.node_id).selection_checkboxes)), None)
+                              b.checkbox_id == box and b.defense_id == defense
+                              for b in TREE.node(answer.node_id).selection_checkboxes)}
+            index = next(iter(decisions.values()), None)
             selection = choices.get(box)
+            if defense == "failure_to_state_cause" and box == "breach_fifth" and selection == "include":
+                label += " — write in: no proof of plaintiff ownership"
             if defense == "failure_to_state_cause" and box == "common_third":
                 included = [text for key, text in [("common_third_ownership", "no proof of plaintiff ownership"),
                                                    ("common_third_recent_debt", "debt incurred after July 1, 2024")]
@@ -717,19 +778,30 @@ class ClickthroughReview:
                 label = CONTENT["main_checkbox_names"].get(defense, label)
             if ordinal:
                 label = f"({ordinal}) {label}"
-            rows.append({"id": box, "defense_id": defense, "label": label, "detail": detail,
+            parents = CONTENT["checkbox_parents"].get(defense, {})
+            depth, parent = 0, parents.get(box)
+            while parent is not None:
+                depth += 1
+                parent = parents.get(parent)
+            if detail == "Nested checkbox":
+                depth = max(1, depth)
+            rows.append({"id": box, "defense_id": defense, "label": label, "detail": detail, "depth": depth,
                          "checked": selection == "include", "status": "Selected" if selection == "include" else "Not selected" if selection == "exclude" else "Not offered on this path",
-                         "edit_index": index, "derived": box in CONTENT["checkbox_parents"].get(defense, {}).values() and index is None,
+                         "edit_index": index, "derived": box in parents.values() and index is None,
                          "ordinal": ordinal})
             combined = CONTENT["combined_checkbox_choices"].get(defense, {}).get(box, [])
-            if combined:
-                latest = {answer.node_id: (i, answer) for i, answer in enumerate(self.history) if answer.node_id in combined}
-                rows[-1]["choice_reasons"] = [
-                    {"node_id": answer.node_id, "label": CONTENT["checkbox_choice_labels"][answer.node_id],
-                     "value": {"yes": "Include this defense", "no": "Do not include this defense", "unknown": "Not sure"}.get(answer.value, answer.value),
-                     "edit_index": i}
-                    for i, answer in latest.values()]
+            if combined or len(decisions) > 1:
+                rows[-1]["choice_reasons"] = self._choice_answers(combined or list(decisions))
                 rows[-1]["edit_index"] = None
+            if defense == "rescission" and box == "main":
+                skip = self._choice_answers(["rescission_no_request"])
+                if skip:
+                    rows[-1]["choice_reasons"] = skip + self._choice_answers(
+                        [answer.node_id for answer in self.history
+                         if answer.node_id in TREE.node_map and any(
+                             spec.defense_id == defense for spec in TREE.node(answer.node_id).selection_checkboxes)]
+                    )
+                    rows[-1]["edit_index"] = None
             if defense == "failure_to_state_cause" and box == "common_third":
                 rows[-1]["write_in_reasons"] = []
                 for reason, reason_label in [("common_third_ownership", "No proof of plaintiff ownership"),
@@ -760,34 +832,56 @@ class ClickthroughReview:
                             "edit_index": None if derived else indices[-1] if indices else None})
         return details
 
-    def review_answers(self, defense: str = DEFENSE) -> list[dict]:
-        """Only the dependencies and evidence used for this defense's results.
+    def _choice_answers(self, node_ids: list[str]) -> list[dict]:
+        latest = {answer.node_id: (i, answer) for i, answer in enumerate(self.history) if answer.node_id in node_ids}
+        labels = {"yes": "Include this defense", "no": "Do not include this defense", "unknown": "Not sure"}
+        result = []
+        for i, answer in latest.values():
+            label = CONTENT["checkbox_choice_labels"].get(answer.node_id)
+            values = labels
+            bindings = TREE.node(answer.node_id).selection_checkboxes
+            if bindings and all(binding.include_on == "no" for binding in bindings):
+                values = {**labels, "yes": "Skip this defense", "no": "Include this defense"}
+            if answer.node_id == "rescission_no_request":
+                label = "Skip Rescission?"
+                values = {**labels, "yes": "Skip this defense", "no": "Continue reviewing this defense"}
+            if label is None:
+                label = _node_wording(answer.node_id, self.session).rsplit("\n\n", 1)[-1]
+            result.append({"node_id": answer.node_id, "label": label,
+                           "value": values.get(answer.value, answer.value), "edit_index": i})
+        return result
 
-        Explicit checkbox decisions already appear in the checklist. Ambiguity
-        has no factual prerequisites; its result is the litigant's own choice.
-        """
+    def review_answers(self, defense: str = DEFENSE) -> list[dict]:
+        """Factual dependencies and evidence used for this defense's results."""
         if defense not in {DEFENSE, "ambiguity", "laches"}:
             result = []
             dependencies = {"standing_privity": ["guided_creditor_type", "guided_ownership_claim"],
                 "failure_to_state_cause": ["guided_creditor_type", "guided_suit_type", "guided_payment_date", "guided_breach_date"],
-                "identity_theft": ["guided_recognize"], "wrong_party": ["guided_recognize"],
-                "fraud": ["guided_creditor_type"],
+                "identity_theft": ["guided_plaintiff"], "wrong_party": ["guided_recognize"],
                 "failure_to_mitigate": ["guided_consolidation"], "common_counts": ["guided_suit_type"],
                 "rescission": ["guided_consolidation"], "lack_of_consideration": ["guided_recognize"],
                 "accord_satisfaction": ["guided_consolidation"], "excuse_breach": ["guided_suit_type"],
                 "capacity": ["guided_open_date"], "waiver": ["guided_creditor_type"]}
             details = {row["node_id"]: row for row in self.case_details()}
+            stolen = script_fact(self.session, "answer:identity_stolen_card")
+            if defense == "identity_theft" and stolen != "yes":
+                dependencies.setdefault(defense, []).append("guided_recognize")
+            if defense == "fraud" and script_fact(self.session, "answer:fraud_hidden_facts") != "unknown":
+                dependencies.setdefault(defense, []).extend(["guided_plaintiff", "guided_creditor_type"])
+                if script_fact(self.session, "field:PLAINTIFF") == "buyer":
+                    dependencies[defense].append("guided_original_creditor")
             result.extend(details[key] for key in dependencies.get(defense, []))
-            for index, answer in enumerate(self.history):
+            latest = {answer.node_id: (index, answer) for index, answer in enumerate(self.history)}
+            for index, answer in latest.values():
                 node = TREE.node_map.get(answer.node_id)
-                if node and node.discussion_topic == DEFENSES[defense]["label"] and node.discussion_mode != "questions" and not node.selection_checkboxes:
-                    result.append({"node_id": node.id, "label": script_text(node.question, self.session),
+                if (node and node.kind in {"choice", "input"} and answer.node_id not in
+                        CONTINUE_PAGES | {"rescission_no_request"}
+                        and (node.discussion_topic == DEFENSES[defense]["label"]
+                             or defense == "common_counts" and node.id == "fraud_hidden_facts"
+                             and "common_counts_fifth_checkbox" in latest and answer.value == "yes")
+                        and node.discussion_mode != "questions" and not node.selection_checkboxes):
+                    result.append({"node_id": node.id, "label": _node_wording(node.id, self.session),
                                    "value": {"yes": "Yes", "no": "No", "unknown": "Not sure"}.get(answer.value, answer.value), "edit_index": index})
-                if node and defense == "failure_to_state_cause" and any(
-                        box.checkbox_id in {"common_third_ownership", "common_third_recent_debt"} for box in node.selection_checkboxes):
-                    result.append({"node_id": node.id, "label": node.selection_checkboxes[0].label,
-                                   "value": "Include this write-in reason" if answer.value == "yes" else "Do not include this reason",
-                                   "edit_index": index})
             return result
         if defense == "ambiguity":
             return []
@@ -855,7 +949,7 @@ class ClickthroughReview:
         preliminary = self.current in PRELIMINARY_FIELDS or self.current in {"guided_welcome", PRELIMINARY_SUMMARY}
         defense = self._current_defense()
         section = DEFENSES[defense]["label"]
-        section_number = 1 if preliminary else len(DEFENSES) + 1 if self.current == COMPLETE else list(DEFENSES).index(defense) + 2
+        section_number = 1 if preliminary else len(DEFENSES) + 2 if self.current == COMPLETE else list(DEFENSES).index(defense) + 2
         if self.current in PRELIMINARY_FIELDS:
             page = self._intake_page()
         elif self.current == "guided_welcome":
@@ -947,6 +1041,10 @@ class ClickthroughReview:
                 page["why"] = "Payment timing is one fact used in this section. Check whether the complaint’s date matches your records."
             elif definition.selection_checkboxes:
                 page["options"] = [{"value": "yes", "label": "Yes, check both boxes" if definition.checkboxes else "Yes, check this box"}, {"value": "no", "label": "No, leave both unchecked" if definition.checkboxes else "No, leave this box unchecked"}, {"value": "unknown", "label": "I’m not sure yet"}]
+                if all(box.include_on == "no" for box in definition.selection_checkboxes):
+                    page["options"] = [{"value": "yes", "label": "Yes, skip this defense"},
+                                       {"value": "no", "label": "No, include this defense"},
+                                       {"value": "unknown", "label": "I’m not sure yet"}]
                 if defense == DEFENSE:
                     page["options"] = [{"value": value, "label": label} for value, label in CONTENT["sol_choice_labels"].items()]
                     page["why"] = "Choose whether to include this defense or reason in your Answer. Your selections will be mapped to Attachment 4 at review."
@@ -969,8 +1067,14 @@ class ClickthroughReview:
                 page["title"] = script_text("Was your last payment after [COMPLAINT.DATE - 1 year]?", self.session)
                 page["body"] = [*self.notices, _node_wording(self.current, self.session)]
                 page["question_text"] = _node_wording(self.current, self.session)
+            if self.current in {"consideration_other_user", "mitigation_contact", "mitigation_settlement",
+                                "mitigation_contact_resolve", "mitigation_settlement_resolve"}:
+                # Preserve updated quoted questions when the source footnote
+                # retains an older version as the screen heading.
+                page["body"].append(question)
+                page["question_text"] = question
             if _is_clarification(self.current):
-                page.update(title=SOURCE_FORMATTING["screen_headers"][SCREEN_LAYOUT["clarification_footnote"]],
+                page.update(title=INTERFACE["clarification_title"],
                             body=[CONTENT["shared_clarification"], *self.notices], input_type="continue", options=[])
         if self.current in PRESENTATION["explanation_on_question"].get(defense, []):
             explanation = script_text(CONTENT["nodes"][defense + "_intro"]["explanation"], self.session)
@@ -988,7 +1092,7 @@ class ClickthroughReview:
             page["title"] = header
         page.update({"node_id": self.current, "can_back": bool(self.history), "case_details": self.case_details(),
                      "section": "Preliminary fields" if preliminary else section if self.current != COMPLETE else "Review complete",
-                     "section_number": section_number, "section_count": len(DEFENSES) + 1,
+                     "section_number": section_number, "section_count": len(DEFENSES) + 2,
                      "progress_stage": len(DEFENSES) + 1 if self.current == COMPLETE else section_number - 1,
                      "next_label": page.get("next_label", "Next"), "answer_count": len(self.history)})
         if self.revision:
@@ -1058,6 +1162,35 @@ class ClickthroughReview:
             page["body_blocks"].extend(question_blocks[1:])
             if page.get("field_label") == original_title:
                 page["field_label"] = page["title"]
+        if page['input_type'] == 'choice':
+            definition = TREE.node_map.get(self.current)
+            key = self.current.removesuffix('_resolve')
+            if definition and definition.fact_key and definition.fact_key.startswith('answer:'):
+                key = definition.fact_key.split(':', 1)[1]
+            labels = INTERFACE['response_labels'].get(key, {})
+            for variant in INTERFACE.get('response_label_variants', {}).get(key, []):
+                if _condition(self.session, variant['fact_key']) == variant['equals']:
+                    labels = variant['labels']
+                    break
+            if definition and definition.selection_checkboxes:
+                # Echo the active NEW SCREEN question, including its variants,
+                # rather than substituting the Attachment 4 summary wording.
+                prompt = page['title'].removeprefix('Do you want to ').rstrip('?')
+                prompt = re.sub(r'\byour\b', 'my', prompt)
+                prompt = re.sub(r'\byou (made|purchased)\b', r'I \1', prompt)
+                prompt = re.sub(r'\byou\b', 'me', prompt)
+                if prompt.startswith(('raise ', 'argue ', 'skip ')):
+                    labels = {'yes': f'Yes, {prompt}', 'no': f'No, do not {prompt}'}
+                else:
+                    # A few approved headers contain only the defense name.
+                    name = CONTENT['main_checkbox_names'].get(defense, section)
+                    labels = {'yes': f'Yes, raise {name}', 'no': f'No, do not raise {name}'}
+                labels['unknown'] = 'I’m not sure about this choice'
+                if self.current in {"fraud_decision", "fraud_linked_decision"}:
+                    labels['unknown'] = 'I don’t know'
+            page['options'] = [{**option, 'label': script_text(labels.get(option['value'], option['label']), self.session)}
+                               for option in page['options']]
+        page['idle_seconds'] = INTERFACE['idle_seconds']
         return page
 
     def chat_node(self) -> CurrentNode:
@@ -1082,7 +1215,10 @@ def _saved_answers(defaults: dict, history: list[GuidedAnswer], *, debug_section
     saved = {}
     for answer in history:
         # Validate the source path before treating any of its answers as reusable.
+        if review._replay_debug_fraud_jump(answer):
+            continue
         review._restore_separate_intro(answer)
+        review._restore_legacy_defense_page(answer)
         if answer.node_id != review.current and not review._legacy_intro(answer):
             raise ValueError("The saved review no longer matches the script.")
         saved[answer.node_id] = SavedAnswer(answer=answer, payment_date=_payment_date(review), filing_date=review.session.filing_date)
@@ -1202,9 +1338,9 @@ def _dependency_plan(review: ClickthroughReview, saved: dict[str, SavedAnswer], 
     )
 
 
-def _resume_review(review: ClickthroughReview, revision: GuidedRevision) -> ClickthroughReview:
+def _resume_review(review: ClickthroughReview, revision: GuidedRevision, *, plan: SolDependencyPlan | None = None) -> ClickthroughReview:
     saved = {record.answer.node_id: record for record in revision.saved_answers}
-    plan = _dependency_plan(review, saved, revision.changed_field)
+    plan = plan or _dependency_plan(review, saved, revision.changed_field)
     revision = revision.model_copy(update={"plan": plan})
     for _ in range(400 - len(review.history)):
         if review.current in {*SUMMARIES, COMPLETE}:
@@ -1246,7 +1382,7 @@ def edit_review(defaults: dict, request: GuidedEditRequest) -> ClickthroughRevie
     if request.edit_index >= len(request.history):
         raise ValueError("Choose an answer that is already part of the review.")
     original = request.history[request.edit_index]
-    if original.node_id in {*CONTINUE_PAGES, COMPLETE}:
+    if original.node_id in {*CONTINUE_PAGES, COMPLETE, DEBUG_FRAUD_JUMP}:
         raise ValueError("This page does not contain an editable answer.")
     # A completed revision becomes the baseline for the next edit. Choices that
     # disappeared from that path cannot be resurrected by a later change.
@@ -1270,6 +1406,9 @@ def edit_review(defaults: dict, request: GuidedEditRequest) -> ClickthroughRevie
         if original.node_id == field and original.value != request.value:
             saved.pop(resolution, None)
     if original.value != request.value:
+        if original.node_id in {"guided_creditor_type", "guided_plaintiff", "guided_original_creditor"}:
+            # A change to who is named in the question changes the scope of its answer.
+            saved.pop("fraud_hidden_facts", None)
         if original.node_id == "guided_recognize":
             saved.pop("consideration_identity_resolve", None)
         if original.node_id in {"laches", "laches_statements", "laches_lost_info"}:
@@ -1292,3 +1431,51 @@ def advance_review(defaults: dict, request: GuidedAdvanceRequest) -> Clickthroug
     saved.pop(answer.node_id, None)
     revision = request.revision.model_copy(update={"saved_answers": list(saved.values())})
     return _resume_review(updated, revision)
+
+
+def recorded_progress(current: ClickthroughReview) -> ClickthroughReview:
+    """Recover only already-recorded continuations; stop at every unanswered screen."""
+    if current.revision is None:
+        return current
+    current = deepcopy(current)
+    recorded = {a.node_id for a in current.revision.previous_history}
+    recorded.update(r.answer.node_id for r in current.revision.saved_answers)
+    for _ in range(400 - len(current.history)):
+        if current.current not in CONTINUE_PAGES or current.current not in recorded:
+            return current
+        answer = GuidedAnswer(node_id=current.current, value='continue', automatic=True)
+        current._apply_answer(answer)
+        current.history.append(answer)
+        if current.current != COMPLETE:
+            current = _resume_review(current, current.revision, plan=current.revision.plan)
+    return current
+
+
+def edit_landing_index(request: GuidedEditRequest, updated: ClickthroughReview) -> int:
+    """An unchanged question path lands on confirmation; changed paths stay visible."""
+    if updated.current in SUMMARIES:
+        old_end = next((i for i in range(request.edit_index + 1, len(request.history))
+                        if request.history[i].node_id == updated.current), len(request.history))
+        before = [a.node_id for a in request.history[request.edit_index + 1:old_end]]
+        after = [a.node_id for a in updated.history[request.edit_index + 1:]]
+        if before == after:
+            return len(updated.history)
+    return min(request.edit_index + 1, len(updated.history))
+
+
+def navigation_state(frontier: ClickthroughReview, cursor: int) -> dict:
+    """Only validated completed summaries and the actual pending question are reachable."""
+    indices = {a.node_id: i for i, a in enumerate(frontier.history)}
+    indices[frontier.current] = len(frontier.history)
+    sections = {'preliminary': PRELIMINARY_SUMMARY,
+                **{key: spec['summary'] for key, spec in DEFENSES.items()},
+                'final_review': COMPLETE}
+    targets = {key: indices[node] for key, node in sections.items() if node in indices}
+    section = None
+    if frontier.current != COMPLETE:
+        targets['current'] = len(frontier.history)
+        section = 'preliminary' if frontier.current in PRELIMINARY_FIELDS or frontier.current in {'guided_welcome', PRELIMINARY_SUMMARY} else frontier._current_defense()
+        targets.setdefault(section, len(frontier.history))
+    return {'targets': targets, 'frontier_index': len(frontier.history),
+            'frontier_node_id': frontier.current, 'frontier_section': section,
+            'show_current': frontier.current != COMPLETE and cursor < len(frontier.history)}

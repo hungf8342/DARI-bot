@@ -1,6 +1,6 @@
 """Explicit debug navigation without inventing answers to skipped defenses."""
 from .workflow import (
-    DEFENSES, PRELIMINARY_FIELDS, PRELIMINARY_SUMMARY, GuidedAnswer, ClickthroughReview,
+    DEBUG_FRAUD_JUMP, DEFENSES, PRELIMINARY_FIELDS, PRELIMINARY_SUMMARY, GuidedAnswer, ClickthroughReview,
 )
 
 # Used only to fill unanswered intake fields after an explicit debug jump.
@@ -21,6 +21,18 @@ def jump_to_section(current: ClickthroughReview, section: str, draft_value: str 
                     *, draft_node: str | None = None) -> ClickthroughReview:
     if section not in {*DEFENSES, "preliminary"}:
         raise ValueError("Choose an implemented defense or preliminary fields.")
+    identity_choice = current.session.checkbox_selections.get("identity_theft", {}).get("main")
+    if section == "fraud" and draft_value is None and identity_choice in {"include", "exclude"}:
+        if current._current_defense() == section:
+            return current
+        # Keep the actual decision and its edit link without answering the intervening defenses.
+        jump_index = next((i for i, answer in enumerate(current.history)
+                           if answer.node_id == DEBUG_FRAUD_JUMP), None)
+        history = (current.history[:jump_index + 1] if jump_index is not None else
+                   [*current.history, GuidedAnswer(node_id=DEBUG_FRAUD_JUMP, value="continue", automatic=True)])
+        return ClickthroughReview(
+            current.defaults, debug_section=current.debug_section or "statute_of_limitations",
+        ).replay(history)
     # Retain confirmed intake, including fields after a Back/Change cursor.
     # Rebuild its order so changing creditor type can add/remove the name field.
     confirmed = {}

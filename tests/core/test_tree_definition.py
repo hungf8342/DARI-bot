@@ -81,3 +81,12 @@ def test_checkbox_groups_reject_ambiguous_metadata(invalid_group):
         node['checkbox'] = node['checkboxes'][0].copy()
     with pytest.raises(ValidationError, match='checkbox group|both checkbox and checkboxes'):
         TreeDefinition.model_validate(data)
+
+
+def test_checkbox_inclusion_branch_defaults_to_yes_and_rejects_unknown():
+    from advocate_bot_qualtrics.core.tree_definition import CheckboxDefinition
+    box = dict(defense_id='capacity', checkbox_id='main', label='Capacity')
+    assert CheckboxDefinition(**box).include_on == 'yes'
+    assert CheckboxDefinition(**box, include_on='no').include_on == 'no'
+    with pytest.raises(ValidationError):
+        CheckboxDefinition(**box, include_on='unknown')

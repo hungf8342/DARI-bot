@@ -11,9 +11,9 @@ from zipfile import ZipFile
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'docs/source-material/2026-11.14/2026.11.14 Affirmative-Defense-Scripts.docx'
-SOL_SOURCE = ROOT / 'docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v3.docx'
-SHARED_SOURCE = ROOT / 'docs/source-material/2026-11-15/2026.11.15 Affirmative-Defense-Scripts-v4.docx'
+SOURCE = ROOT / 'docs/source-material/2026-12-14/2026.12.14 Affirmative-Defense-Scripts.docx'
+SOL_SOURCE = SOURCE
+SHARED_SOURCE = ROOT / 'docs/source-material/2026-12-14/2026.12.14 Interface-Behavior.docx'
 OUTPUT = ROOT / 'src/advocate_bot_qualtrics/practice_areas/consumer_debt/script_formatting.yaml'
 NS = {'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 W = '{'+NS['w']+'}'
@@ -68,7 +68,7 @@ def extract_formatting(source: Path) -> dict:
         if text.startswith('“'):
             quoted = True
             text = text[1:]
-        if quoted and text.endswith('”'):
+        if quoted and text.endswith(('”', '"')):
             text = text[:-1]
             quoted = False
         if not text.strip():
@@ -90,43 +90,27 @@ def extract_formatting(source: Path) -> dict:
 
 
 def serialize(data):
-    return '# Generated from Nov 14 later defenses, Nov 15 v3 defenses 1–5, and v4 shared/identity/wrong-party content.\n'+yaml.safe_dump(data,sort_keys=False,allow_unicode=True,width=100)
+    return '# Generated from the December 14 approved defense scripts.\n'+yaml.safe_dump(data,sort_keys=False,allow_unicode=True,width=100)
 
 
 def extract_prototype_formatting():
-    """Combine approved v4 shared/identity content, v3 defenses 1–5, and Nov 14 later defenses."""
+    """Use the complete December 14 script, marking author-only tables and review notes."""
     data = extract_formatting(SOURCE)
-    earlier = extract_formatting(SOL_SOURCE)
-    latest = extract_formatting(SHARED_SOURCE)
-
-    def at(document, heading):
-        return max(i for i, item in enumerate(document['paragraphs']) if item['text'] == heading)
-
-    sections = [
-        (latest, latest['paragraphs'][:at(latest, '1 Statute of Limitations')], 'v4:'),
-        (earlier, earlier['paragraphs'][at(earlier, '1 Statute of Limitations'):at(earlier, '6 Identity Theft')], 'v3:'),
-        (latest, latest['paragraphs'][at(latest, '6 Identity Theft'):at(latest, '8 Laches')], 'v4:'),
-    ]
-    old_end = at(data, '8 Laches')
-    obsolete = {key for item in data['paragraphs'][:old_end] for key in item.get('screen_footnotes', [])}
-    for key in obsolete:
-        data['screen_headers'].pop(key, None)
-    paragraphs = []
-    for document, items, prefix in sections:
-        for original in items:
-            item = {**original, 'source': document['source']}
-            if document is earlier and (78 <= item['source_index'] <= 93 or 249 <= item['source_index'] <= 262):
-                item['internal'] = True
-            if 'screen_footnotes' in item:
-                for reference in item['screen_footnotes']:
-                    data['screen_headers'][prefix + reference] = document['screen_headers'][reference]
-                item['screen_footnotes'] = [prefix + key for key in item['screen_footnotes']]
-            paragraphs.append(item)
-    data['paragraphs'][:old_end] = paragraphs
-    for key, document in [('sol_source', earlier), ('revision_source', earlier),
-                          ('shared_source', latest), ('identity_source', latest), ('wrong_party_source', latest)]:
-        data[key] = document['source']
-        data[key + '_sha256'] = document['source_sha256']
+    with ZipFile(SOURCE) as document:
+        root = accepted_xml(document.read('word/document.xml'))
+    table_paragraphs = {id(p) for table in root.findall('.//w:tbl', NS)
+                        for p in table.findall('.//w:p', NS)}
+    internal = {i for i, p in enumerate(root.findall('.//w:p', NS)) if id(p) in table_paragraphs}
+    for item in data['paragraphs']:
+        if item['source_index'] in internal or item['text'].startswith(
+            ('Review note —', 'Prior answer used —', 'Prior answers used —')
+        ):
+            item['internal'] = True
+    for key in ('sol_source', 'revision_source', 'shared_source', 'identity_source', 'wrong_party_source'):
+        data[key] = data['source']
+        data[key + '_sha256'] = data['source_sha256']
+    data['shared_source'] = str(SHARED_SOURCE.relative_to(ROOT))
+    data['shared_source_sha256'] = hashlib.sha256(SHARED_SOURCE.read_bytes()).hexdigest()
     return data
 
 
@@ -137,7 +121,7 @@ def main():
     content=serialize(extract_prototype_formatting())
     if args.check:
         if OUTPUT.read_text(encoding='utf-8') != content:
-            raise SystemExit('Formatting differs from the approved Nov 14, Nov 15 v3, and v4 source sections. Regenerate it.')
+            raise SystemExit('Formatting differs from the approved December 14 source. Regenerate it.')
     else:
         OUTPUT.write_text(content,encoding='utf-8')
 
