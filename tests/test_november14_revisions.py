@@ -327,8 +327,13 @@ def test_new_section_clarification_cannot_record_choices_or_advance(defense,tmp_
     from fastapi.testclient import TestClient
     from advocate_bot_qualtrics.core.schemas import ChatTurnResponse
     module=runpy.run_path(str(ROOT/'scripts/run_clickthrough.py'))
-    module['create_app'].__globals__['submit_chat_turn']=lambda **kwargs:ChatTurnResponse(
-        user_intent='answer_node',assistant_reply='Select it.',next_node_id='yes')
+    captured=[]
+
+    def model(**kwargs):
+        captured.append(kwargs)
+        return ChatTurnResponse(user_intent='answer_node',assistant_reply='Select it.',next_node_id='yes')
+
+    module['create_app'].__globals__['submit_chat_turn']=model
     client=TestClient(module['create_app'](debug=True,collection_dir=tmp_path/'research'))
     current=start(defense)
     payload={'history':[a.model_dump(mode='json') for a in current.history],'debug_section':defense}
@@ -336,6 +341,9 @@ def test_new_section_clarification_cannot_record_choices_or_advance(defense,tmp_
     reply=client.post('/api/help',json={**payload,'question':'Explain this defense'})
     assert reply.status_code==200 and reply.json()['next_node_id'] is None
     assert reply.json()['user_intent']!='answer_node'
+    context=captured[0]['payload']['current_node']
+    assert context['discussion_topic']==DEFENSES[defense]['label']
+    assert context['explanation']==current.chat_node().model_dump()['explanation']
     assert client.post('/api/state',json=payload).json()==before
     assert not (tmp_path/'research').exists()
 
