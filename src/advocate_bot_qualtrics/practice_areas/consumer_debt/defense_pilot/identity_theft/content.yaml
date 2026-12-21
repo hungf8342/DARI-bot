@@ -1,0 +1,111 @@
+section: Identity Theft
+screens:
+  identity_theft_intro:
+    title: Identity Theft
+    question: ''
+    explanation:
+      text: |-
+        Identity theft happens when someone uses your personal information without your permission to:
+
+        - open an account
+
+        - buy things
+
+        - receive services; or
+
+        - take money or property.
+
+        This defense may apply if [PLAINTIFF] is trying to collect a debt that another person created without your permission. For example, someone may have used your personal information to open a credit card that you never applied for.
+      show_with_question: true
+  identity_stolen_card:
+    title: Identity Theft
+    question: Did someone steal your card to make purchases without your permission?
+    answer_labels:
+      'yes': 'yes'
+      'no': 'no'
+      unknown: unknown
+    heading: Did someone steal your card to make purchases without your permission?
+  identity_theft_decision:
+    title: Identity Theft
+    question: |-
+      Identity Theft may apply if you think:
+
+      - Someone stole your identity to create the account, or
+
+      - Someone stole your card to make purchases without your permission on this account
+
+      You said either someone could have stolen your identity to create the account (since you don’t recognize it), or someone stole your card to make purchases.
+
+      Many people in this situation raise this argument.
+
+      Do you want to raise an Identity Theft defense?
+    question_variants:
+    - fact_key: rule:identity
+      equals: 'no'
+      text: |-
+        Identity Theft only applies if you think:
+
+        - Someone stole your identity to create the account, or
+
+        - Someone stole your card to make purchases without your permission on this account
+
+        You said nobody stole your identity to create the account (since you recognize it as yours), and nobody stole your card to make purchases.
+
+        Many people in this situation skip this argument.
+
+        Do you want to raise an Identity Theft defense?
+    - fact_key: rule:identity
+      equals: unknown
+      text: |-
+        You did not report unauthorized purchases with a stolen card. Whether you recognize the account is still unclear.
+
+        Do you want to raise an Identity Theft defense?
+    answer_labels:
+      'yes': Yes.
+      'no': No.
+      unknown: Not sure.
+    heading: Do you want to raise an Identity Theft defense?
+    heading_variants:
+    - fact_key: rule:identity
+      equals: 'no'
+      text: Do you want to raise an Identity Theft defense?
+  identity_report_gate:
+    title: Identity Theft
+    question: ''
+    answer_labels:
+      'yes': 'yes'
+      'no': 'no'
+      unknown: unknown
+  identity_card_unknown:
+    title: Identity Theft
+    question: |-
+      You said that you’re not sure whether someone stole your card to buy things without your permission.
+
+      Looking at your past statements and whether you recognize the purchased items may help you remember.
+  identity_clinic_notice:
+    title: Identity Theft
+    question: This is an important matter which may require further steps. Please raise your hand and ask clinic
+      staff for help.
+    heading: Raising an Identity Theft defense
+  identity_theft_confirm:
+    title: Identity Theft
+    question: Review your selections.
+    answer_labels:
+      continue: Continue.
+  identity_theft_decision_unknown:
+    title: Identity Theft
+    question: You have not chosen an answer. Ask a question or speak with clinic staff before deciding.
+  identity_card_unknown_help:
+    title: Identity Theft
+    question: Ask a clarifying question with the “Ask a Question” button or speak with clinic staff before choosing
+      an answer. Then click the “Next” button to choose your answer.
+    answer_labels:
+      retry: Return to the question.
+      unknown: Not sure.
+  identity_theft_decision_unknown_help:
+    title: Identity Theft
+    question: Ask a clarifying question with the “Ask a Question” button or speak with clinic staff before choosing
+      an answer. Then click the “Next” button to choose your answer.
+    answer_labels:
+      retry: Return to the question.
+      unknown: Not sure.

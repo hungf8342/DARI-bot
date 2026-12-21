@@ -1,0 +1,9 @@
+checkboxes:
+  identity_theft.main:
+    defense_id: identity_theft
+    checkbox_id: main
+    label: Identity Theft
+  fraud.main:
+    defense_id: fraud
+    checkbox_id: main
+    label: Fraud, Misrepresentation, and Concealment

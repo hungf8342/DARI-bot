@@ -70,6 +70,10 @@ class ScriptFormatter:
         for line in text.splitlines():
             if not line.strip():
                 continue
+            if bullet := re.fullmatch(r"( *)- (\S.*)", line):
+                result.append({"text": bullet[2], "list_format": "bullet",
+                               "list_level": len(bullet[1]) // 2})
+                continue
             remaining=normalized(line)
             matched=False
             while remaining:

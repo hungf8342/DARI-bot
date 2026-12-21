@@ -225,38 +225,6 @@ nodes:
       label: Laches
     checkboxes: []
     discussion_mode: decision
-  fraud_intro:
-    explanation: 'Fraud, misrepresentation, and concealment involve being misled about important facts
-      related to the terms of the contract.
-
-      For example, the credit card company may have misled you about interest rates, fees, or penalties.
-      You may have then agreed to the account or made payments based on that false information.
-
-      Another example is if someone else opened the account by stealing your identity.'
-  fraud_identity:
-    condition_key: selection:identity_theft
-    routes:
-      'no': fraud_creditor_type
-      unknown: fraud_creditor_type
-  fraud_creditor_type:
-    routes:
-      buyer: fraud_hidden_facts
-      original: fraud_hidden_facts
-  fraud_hidden_facts:
-    question_variants:
-    - fact_key: field:PLAINTIFF
-      equals: buyer
-      text: Did [PLAINTIFF] or [ORIGINAL.CREDITOR] give you false information or leave out important information about this account, such as fees?
-    routes:
-      'yes': fraud_reported
-      'no': fraud_not_reported
-  fraud_decision:
-    question: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
-  fraud_decision_unresolved_help:
-    routes:
-      retry: fraud_decision_retry
-  fraud_uncertain:
-    question: You said that you’re not sure whether [PLAINTIFF] misled you about your account.
   failure_to_mitigate_intro:
     explanation: Failure to mitigate means [PLAINTIFF] did not take reasonable steps to avoid or reduce
       losses related to the debt. The questions below ask about whether [PLAINTIFF] attempted to negotiate
@@ -1545,33 +1513,6 @@ nodes:
       over.
 
       This defense does not apply.'
-  fraud_identity_yes:
-    next: fraud_linked_decision
-    question: |-
-      You said earlier that you suspect identity theft—someone else opened this account under your name without your permission. This defense may apply since you suspect identity theft.
-
-      Many litigants who check off identity theft also check off this defense.
-  fraud_not_reported:
-    question: |-
-      This defense does not apply if you don’t think you received false or incomplete information about this account.
-
-      You did not report receiving false or incomplete information about this account.
-
-      Many people in this situation skip this defense.
-  fraud_buyer_yes:
-    question: 'This defense may apply if you think [PLAINTIFF] or [ORIGINAL.CREDITOR] hid important facts
-      about your account from you.
-
-      You said [PLAINTIFF] or [ORIGINAL.CREDITOR] may have hidden important facts about your account from you.
-
-      Many people in this situation raise this defense.'
-  fraud_original_yes:
-    question: 'This defense may apply if you think [PLAINTIFF] hid important facts about your account
-      from you.
-
-      You said [PLAINTIFF] may have hidden important facts about your account from you.
-
-      Many people in this situation check this box to keep open this defense for later use.'
   excuse_applicable:
     question: ''
   rescission_consolidated:
@@ -1620,27 +1561,6 @@ nodes:
       information in its complaint about the account.
     next: cause_creditor_type
     fact_restatements: []
-  identity_theft_intro:
-    explanation: 'Identity theft happens when someone uses your personal information without your permission
-      to:
-
-
-      open an account
-
-
-      buy things
-
-
-      receive services; or
-
-
-      take money or property.
-
-
-      This defense may apply if [PLAINTIFF] is trying to collect a debt that another person created without
-      your permission. For example, someone may have used your personal information to open a credit card
-      that you never applied for.'
-    next: identity_stolen_card
   wrong_party_intro:
     explanation: 'Wrong party means [PLAINTIFF] is suing you for a debt that someone else is legally responsible
       for. For example, you may have been confused with someone who has a similar name.
@@ -2247,8 +2167,6 @@ nodes:
 
 
         Do you want to argue that [PLAINTIFF] sued for debt created after July 1, 2024?'
-  identity_clinic_notice:
-    next: identity_theft_confirm
   identity_negative_notice:
     next: identity_theft_confirm
   identity_account_notice:
@@ -2329,7 +2247,7 @@ presentation:
   - cause_recent_debt_choice_nov14_unknown
   - identity_theft_completed
   - identity_card_unknown
-  - identity_theft_decision_nov14_unknown
+  - identity_theft_decision_unknown
   - wrong_party_completed
   - wrong_party_identity_choice_nov14_unknown
   - wrong_party_account_choice_nov14_unknown
@@ -2455,95 +2373,6 @@ summary_labels:
     common_second: Failure to claim ownership and right to sue
     common_third: Other (write-in)
 additional_nodes:
-- id: fraud_linked_decision
-  kind: choice
-  title: Fraud Misrepresentation and Concealment
-  discussion_topic: Fraud Misrepresentation and Concealment
-  discussion_mode: decision
-  question: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
-  branches:
-  - id: 'yes'
-    label: Yes.
-    target: fraud_confirm
-  - id: 'no'
-    label: No.
-    target: fraud_confirm
-  - id: unknown
-    label: I don’t know.
-    target: fraud_decision_unresolved
-  checkbox:
-    defense_id: fraud
-    checkbox_id: main
-    label: Fraud, Misrepresentation, and Concealment
-- id: fraud_decision_retry
-  kind: condition
-  title: Fraud Misrepresentation and Concealment
-  discussion_topic: Fraud Misrepresentation and Concealment
-  discussion_mode: screening
-  question: ''
-  condition_key: selection:identity_theft
-  branches:
-  - id: 'yes'
-    label: Identity Theft selected
-    target: fraud_identity_yes
-  - id: 'no'
-    label: Identity Theft unselected
-    target: fraud_decision
-  - id: unknown
-    label: Identity Theft choice unavailable
-    target: fraud_decision
-- id: fraud_reported
-  kind: condition
-  question: ''
-  title: Fraud Misrepresentation and Concealment
-  discussion_topic: Fraud Misrepresentation and Concealment
-  discussion_mode: screening
-  condition_key: field:PLAINTIFF
-  branches:
-  - id: buyer
-    label: Debt buyer
-    target: fraud_buyer_yes
-  - id: original
-    label: Original creditor
-    target: fraud_original_yes
-  - id: unknown
-    label: Not sure
-    target: fraud_creditor_type_resolve
-- id: fraud_not_reported
-  kind: action
-  question: ''
-  title: Fraud Misrepresentation and Concealment
-  discussion_topic: Fraud Misrepresentation and Concealment
-  discussion_mode: screening
-  action: script_say:fraud:fraud_not_reported
-  next: fraud_decision
-- id: identity_report_gate
-  kind: condition
-  question: ''
-  title: Identity Theft
-  discussion_topic: Identity Theft
-  discussion_mode: screening
-  condition_key: rule:identity
-  branches:
-  - id: 'yes'
-    label: 'yes'
-    target: identity_theft_decision
-  - id: 'no'
-    label: 'no'
-    target: identity_theft_decision
-  - id: unknown
-    label: unknown
-    target: identity_theft_decision
-- id: identity_theft_confirm
-  kind: choice
-  question: Review your selections.
-  title: Identity Theft
-  discussion_topic: Identity Theft
-  discussion_mode: confirmation
-  branches:
-  - id: continue
-    label: Continue.
-    target: identity_theft_completed
 - id: identity_theft_completed
   kind: action
   title: Identity Theft
@@ -3251,131 +3080,6 @@ additional_nodes:
     choosing an answer. Then click the “Next” button to choose your answer.
   action: script_say:failure_to_state_cause:cause_recent_debt_resolve
   next: cause_recent_debt_gate
-- id: identity_stolen_card
-  kind: choice
-  question: Did someone steal your card to make purchases without your permission?
-  title: Identity Theft
-  discussion_topic: Identity Theft
-  discussion_mode: screening
-  branches:
-  - id: 'yes'
-    label: 'yes'
-    target: identity_theft_decision
-  - id: 'no'
-    label: 'no'
-    target: identity_report_gate
-  - id: unknown
-    label: unknown
-    target: identity_card_unknown
-- id: identity_card_unknown
-  kind: action
-  title: Identity Theft
-  question: 'You said that you’re not sure whether someone stole your card to buy things without your
-    permission.
-
-
-    Looking at your past statements and whether you recognize the purchased items may help you remember.'
-  discussion_topic: Identity Theft
-  discussion_mode: screening
-  action: script_issue:identity_theft:identity_card_unknown
-  next: identity_card_unknown_help
-- id: identity_card_unknown_help
-  kind: choice
-  question: Ask a clarifying question with the “Ask a Question” button or speak with clinic staff before
-    choosing an answer. Then click the “Next” button to choose your answer.
-  title: Identity Theft
-  discussion_topic: Identity Theft
-  discussion_mode: questions
-  branches:
-  - id: retry
-    label: Return to the question.
-    target: identity_stolen_card
-  - id: unknown
-    label: Not sure.
-    target: identity_card_unknown_help
-- id: identity_theft_decision_nov14_unknown
-  kind: action
-  title: Identity Theft
-  question: You have not chosen an answer. Ask a question or speak with clinic staff before deciding.
-  discussion_topic: Identity Theft
-  discussion_mode: screening
-  action: script_issue:identity_theft:identity_theft_decision_nov14_unknown
-  next: identity_theft_decision_nov14_unknown_help
-- id: identity_theft_decision_nov14_unknown_help
-  kind: choice
-  question: Ask a clarifying question with the “Ask a Question” button or speak with clinic staff before
-    choosing an answer. Then click the “Next” button to choose your answer.
-  title: Identity Theft
-  discussion_topic: Identity Theft
-  discussion_mode: questions
-  branches:
-  - id: retry
-    label: Return to the question.
-    target: identity_theft_decision
-  - id: unknown
-    label: Not sure.
-    target: identity_theft_decision_nov14_unknown_help
-- id: identity_theft_decision
-  kind: choice
-  question: |-
-    Identity Theft may apply if you think:
-
-    Someone stole your identity to create the account, or
-
-    Someone stole your card to make purchases without your permission on this account
-
-    You said either someone could have stolen your identity to create the account (since you don’t recognize it), or someone stole your card to make purchases.
-
-    Many people in this situation raise this argument.
-
-    Do you want to raise an Identity Theft defense?
-  question_variants:
-  - fact_key: rule:identity
-    equals: 'no'
-    text: |-
-      Identity Theft only applies if you think:
-
-      Someone stole your identity to create the account, or
-
-      Someone stole your card to make purchases without your permission on this account
-
-      You said nobody stole your identity to create the account (since you recognize it as yours), and nobody stole your card to make purchases.
-
-      Many people in this situation skip this argument.
-
-      Do you want to raise an Identity Theft defense?
-  - fact_key: rule:identity
-    equals: 'unknown'
-    text: |-
-      You did not report unauthorized purchases with a stolen card. Whether you recognize the account is still unclear.
-
-      Do you want to raise an Identity Theft defense?
-  title: Identity Theft
-  discussion_topic: Identity Theft
-  discussion_mode: decision
-  branches:
-  - id: 'yes'
-    label: Yes.
-    target: identity_clinic_notice
-  - id: 'no'
-    label: No.
-    target: identity_theft_confirm
-  - id: unknown
-    label: Not sure.
-    target: identity_theft_decision_nov14_unknown
-  checkbox:
-    defense_id: identity_theft
-    checkbox_id: main
-    label: Identity Theft
-- id: identity_clinic_notice
-  kind: action
-  title: Identity Theft
-  question: This is an important matter which may require further steps. Please raise your hand and ask
-    clinic staff for help.
-  discussion_topic: Identity Theft
-  discussion_mode: screening
-  action: script_say:identity_theft:identity_clinic_notice
-  next: identity_recognize
 - id: wrong_party_identity_choice_gate
   kind: condition
   title: Wrong Party
@@ -4530,7 +4234,6 @@ confirmation_reminders: {}
 main_checkbox_names:
   standing_privity: Standing/Privity
   common_counts: Common Counts Only
-  fraud: Fraud, Misrepresentation, and Concealment
 checkbox_parents:
   statute_of_limitations:
     first: main

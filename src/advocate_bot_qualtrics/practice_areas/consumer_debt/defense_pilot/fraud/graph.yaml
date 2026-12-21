@@ -1,0 +1,190 @@
+defense_id: fraud
+entry: fraud_intro
+nodes:
+  fraud_intro:
+    kind: action
+    discussion_mode: screening
+    action: script_say:fraud:fraud_intro
+    next: fraud_identity
+  fraud_identity:
+    kind: condition
+    discussion_mode: screening
+    branches:
+    - id: 'yes'
+      target: fraud_identity_yes
+    - id: 'no'
+      target: fraud_creditor_type
+    - id: unknown
+      target: fraud_creditor_type
+    condition_key: selection:identity_theft
+  fraud_identity_yes:
+    kind: action
+    discussion_mode: screening
+    action: script_say:fraud:fraud_identity_yes
+    next: fraud_linked_decision
+  fraud_creditor_type:
+    kind: condition
+    discussion_mode: screening
+    branches:
+    - id: buyer
+      target: fraud_hidden_facts
+    - id: original
+      target: fraud_hidden_facts
+    - id: unknown
+      target: fraud_creditor_type_resolve
+    condition_key: field:PLAINTIFF.TYPE
+  fraud_linked_decision:
+    kind: choice
+    discussion_mode: decision
+    branches:
+    - id: 'yes'
+      target: fraud_confirm
+    - id: 'no'
+      target: fraud_confirm
+    - id: unknown
+      target: fraud_decision_unresolved
+    form_checkbox: fraud.main
+  fraud_hidden_facts:
+    kind: choice
+    discussion_mode: screening
+    branches:
+    - id: 'yes'
+      target: fraud_reported
+    - id: 'no'
+      target: fraud_not_reported
+    - id: unknown
+      target: fraud_uncertain
+    idk_skip_branch_id: unknown
+    validation:
+      type: enum
+      categories:
+        'yes': The user answers yes to this question.
+        'no': The user answers no to this question.
+        unknown: The user is unsure or does not know.
+  fraud_creditor_type_resolve:
+    return_to_preliminary: PLAINTIFF.TYPE
+    kind: choice
+    discussion_mode: screening
+    branches:
+    - id: original
+      target: fraud_creditor_type
+    - id: buyer
+      target: fraud_creditor_type
+    - id: unknown
+      target: fraud_creditor_type_resolve
+    idk_skip_branch_id: unknown
+    validation:
+      type: enum
+      categories:
+        original: The user answers original to this question.
+        buyer: The user answers buyer to this question.
+        unknown: The user is unsure or does not know.
+    fact_key: field:PLAINTIFF.TYPE
+  fraud_confirm:
+    kind: choice
+    discussion_mode: confirmation
+    branches:
+    - id: continue
+      target: fraud_completed
+    - id: unknown
+      target: fraud_confirm
+    idk_skip_branch_id: unknown
+    validation:
+      type: enum
+      categories:
+        continue: The user explicitly confirms they are ready to advance, including yes or continue. This does not
+          change any checkbox choice.
+        unknown: The user is unsure or not ready. Stay here so they can ask for help.
+  fraud_decision_unresolved:
+    kind: action
+    discussion_mode: screening
+    action: script_issue:fraud:fraud_decision_unresolved_issue
+    next: fraud_decision_unresolved_help
+  fraud_reported:
+    kind: condition
+    discussion_mode: screening
+    branches:
+    - id: buyer
+      target: fraud_buyer_yes
+    - id: original
+      target: fraud_original_yes
+    - id: unknown
+      target: fraud_creditor_type_resolve
+    condition_key: field:PLAINTIFF.TYPE
+  fraud_not_reported:
+    kind: action
+    discussion_mode: screening
+    action: script_say:fraud:fraud_not_reported
+    next: fraud_decision
+  fraud_uncertain:
+    kind: action
+    discussion_mode: screening
+    action: script_issue:fraud:fraud_uncertain_issue
+    next: fraud_uncertain_help
+  fraud_decision_unresolved_help:
+    kind: choice
+    discussion_mode: questions
+    branches:
+    - id: retry
+      target: fraud_decision_retry
+    - id: unknown
+      target: fraud_decision_unresolved_help
+    idk_skip_branch_id: unknown
+    validation:
+      type: enum
+      categories:
+        retry: The user is ready to answer the pending question again, including saying they have no further questions.
+        unknown: The user remains unsure or has not supplied a resolution.
+  fraud_buyer_yes:
+    kind: action
+    discussion_mode: screening
+    action: script_say:fraud:fraud_buyer_yes
+    next: fraud_decision
+  fraud_original_yes:
+    kind: action
+    discussion_mode: screening
+    action: script_say:fraud:fraud_original_yes
+    next: fraud_decision
+  fraud_decision:
+    kind: choice
+    discussion_mode: decision
+    branches:
+    - id: 'yes'
+      target: fraud_confirm
+    - id: 'no'
+      target: fraud_confirm
+    - id: unknown
+      target: fraud_decision_unresolved
+    idk_skip_branch_id: unknown
+    validation:
+      type: enum
+      categories:
+        'yes': The user explicitly chooses to check this particular box. Agreement with facts is not a selection.
+        'no': The user explicitly chooses not to check this particular box. A negative case fact is not a selection.
+        unknown: The user is undecided or asks the chatbot to choose. Do not select for them.
+    form_checkbox: fraud.main
+  fraud_uncertain_help:
+    kind: choice
+    discussion_mode: questions
+    branches:
+    - id: retry
+      target: fraud_hidden_facts
+    - id: unknown
+      target: fraud_uncertain_help
+    idk_skip_branch_id: unknown
+    validation:
+      type: enum
+      categories:
+        retry: The user is ready to answer the pending question again, including saying they have no further questions.
+        unknown: The user remains unsure or has not supplied a resolution.
+  fraud_decision_retry:
+    kind: condition
+    discussion_mode: screening
+    branches:
+    - id: 'yes'
+      target: fraud_identity_yes
+    - id: 'no'
+      target: fraud_decision
+    - id: unknown
+      target: fraud_decision
+    condition_key: selection:identity_theft

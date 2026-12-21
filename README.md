@@ -51,10 +51,7 @@ Run without `--debug` when collecting research results.
 ## Scope and data
 
 The guide includes all 21 defenses in Attachment 4 order and the 18 preliminary
-fields from the December 13 Word documents. Missing and unknown remain separate.
-Explicit choices select checkboxes and their parents. Separate reasons
-for one checkbox remain editable; any Yes selects the physical box. Unknown
-answers remain distinct from No.
+fields from the December 13 Word documents.
 
 Back preserves answers. Change reconciles the revised path, retains applicable
 answers, and revisits dependent questions. The final review includes all 21
@@ -81,6 +78,9 @@ debug mode, data definitions, and browser-exit timing limitations.
   `script_formatting.yaml`: current wording, intake, layout, and formatting.
 - `base_tree.yaml` and `base_tree.py`: shared base tree used by guided overrides
   and answer bindings. Historical node IDs remain stable for saved histories.
+- `defense_pilot/`: the clickthrough loads Identity Theft and Fraud wording
+  from `content.yaml` and routing from `graph.yaml` for each defense. See the
+  [pilot guide](docs/defense-pilot/README.md) for editing instructions.
 - `affirmative_defenses.py`, `session.py`, `preliminary.py`, `rendering.py`, and
   `sol_dependency_map.py`: shared rules, facts, text substitution, and dependencies.
 - `research_collection.py`: durable research collection and CSV exports.

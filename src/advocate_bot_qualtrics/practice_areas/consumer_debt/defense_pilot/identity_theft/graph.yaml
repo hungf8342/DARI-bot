@@ -1,0 +1,78 @@
+defense_id: identity_theft
+entry: identity_theft_intro
+nodes:
+  identity_theft_intro:
+    kind: action
+    discussion_mode: screening
+    action: script_say:identity_theft:identity_theft_intro
+    next: identity_stolen_card
+  identity_stolen_card:
+    kind: choice
+    discussion_mode: screening
+    branches:
+    - id: 'yes'
+      target: identity_theft_decision
+    - id: 'no'
+      target: identity_report_gate
+    - id: unknown
+      target: identity_card_unknown
+  identity_theft_decision:
+    kind: choice
+    discussion_mode: decision
+    branches:
+    - id: 'yes'
+      target: identity_clinic_notice
+    - id: 'no'
+      target: identity_theft_confirm
+    - id: unknown
+      target: identity_theft_decision_unknown
+    form_checkbox: identity_theft.main
+  identity_report_gate:
+    kind: condition
+    discussion_mode: screening
+    branches:
+    - id: 'yes'
+      target: identity_theft_decision
+    - id: 'no'
+      target: identity_theft_decision
+    - id: unknown
+      target: identity_theft_decision
+    condition_key: rule:identity
+  identity_card_unknown:
+    kind: action
+    discussion_mode: screening
+    action: script_issue:identity_theft:identity_card_unknown
+    next: identity_card_unknown_help
+  identity_clinic_notice:
+    show_screen: true
+    kind: action
+    discussion_mode: screening
+    action: script_say:identity_theft:identity_clinic_notice
+    next: identity_theft_confirm
+  identity_theft_confirm:
+    kind: choice
+    discussion_mode: confirmation
+    branches:
+    - id: continue
+      target: identity_theft_completed
+  identity_theft_decision_unknown:
+    kind: action
+    discussion_mode: screening
+    action: script_issue:identity_theft:identity_theft_decision_unknown
+    next: identity_theft_decision_unknown_help
+  identity_card_unknown_help:
+    kind: choice
+    discussion_mode: questions
+    branches:
+    - id: retry
+      target: identity_stolen_card
+    - id: unknown
+      target: identity_card_unknown_help
+  identity_theft_decision_unknown_help:
+    kind: choice
+    discussion_mode: questions
+    branches:
+    - id: retry
+      target: identity_theft_decision
+    - id: unknown
+      target: identity_theft_decision_unknown_help

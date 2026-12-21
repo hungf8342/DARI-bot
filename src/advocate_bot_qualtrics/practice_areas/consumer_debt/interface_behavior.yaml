@@ -167,7 +167,7 @@ response_labels:
 source_sha256: e0ec3580b106e6c08ed6fb983b0e8a5fb00414c772edb3b56f7c25892d0584cb
 response_label_variants:
   fraud_hidden_facts:
-  - fact_key: field:PLAINTIFF
+  - fact_key: field:PLAINTIFF.TYPE
     equals: buyer
     labels:
       'yes': Yes, [PLAINTIFF] or [ORIGINAL.CREDITOR] gave false information or left out important account information

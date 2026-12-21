@@ -85,6 +85,9 @@ def personalize(session: InteractiveSessionState, text: str) -> str:
 
 def script_fact(session: InteractiveSessionState, key: str) -> str:
     """Read a confirmed fact for the October 25 scripts, preserving unknowns."""
+    if key == "field:PLAINTIFF.TYPE":
+        # The preliminary question exposes this ID. Older answers use the internal tag.
+        key = "field:PLAINTIFF"
     if key in session.script_facts:
         return session.script_facts[key]
     category, name = key.split(":", 1)

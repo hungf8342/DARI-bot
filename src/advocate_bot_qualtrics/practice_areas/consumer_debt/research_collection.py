@@ -15,6 +15,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from advocate_bot_qualtrics.config import PROJECT_ROOT
+from .defense_pilot import PILOT_FILES
 
 from .workflow import (
     COMPLETE, CONTENT, CONTINUE_PAGES, DEFENSES, INTERFACE, PRELIMINARY, PRELIMINARY_FIELDS,
@@ -163,6 +164,8 @@ class ResearchCollection:
                          'session.py', 'preliminary.py', 'rendering.py', 'research_collection.py'):
             digest.update(Path(__file__).with_name(filename).read_bytes())
         digest.update((PROJECT_ROOT / 'src/advocate_bot_qualtrics/core/tree_definition.py').read_bytes())
+        for source in (*PILOT_FILES, Path(__file__).with_name('defense_pilot.py')):
+            digest.update(source.read_bytes())
         for filename in ('scripts/run_clickthrough.py', 'scripts/assets/clickthrough/app.js',
                          'scripts/assets/clickthrough/index.html', 'scripts/assets/clickthrough/style.css'):
             digest.update((PROJECT_ROOT / filename).read_bytes())

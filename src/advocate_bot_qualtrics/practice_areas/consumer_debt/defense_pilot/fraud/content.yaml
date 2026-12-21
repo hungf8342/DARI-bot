@@ -1,0 +1,143 @@
+section: Fraud Misrepresentation and Concealment
+screens:
+  fraud_intro:
+    title: Fraud Misrepresentation and Concealment
+    question: ''
+    explanation:
+      text: |-
+        Fraud, misrepresentation, and concealment involve being misled about important facts related to the terms of the contract.
+        For example, the credit card company may have misled you about interest rates, fees, or penalties. You may have then agreed to the account or made payments based on that false information.
+        Another example is if someone else opened the account by stealing your identity.
+      show_with_question: true
+  fraud_identity:
+    title: Fraud Misrepresentation and Concealment
+    question: ''
+    answer_labels:
+      'yes': 'yes'
+      'no': 'no'
+      unknown: unknown
+  fraud_identity_yes:
+    title: Fraud Misrepresentation and Concealment
+    question: |-
+      You said earlier that you suspect identity theft—someone else opened this account under your name without your permission. This defense may apply since you suspect identity theft.
+
+      Many litigants who check off identity theft also check off this defense.
+  fraud_creditor_type:
+    title: Fraud Misrepresentation and Concealment
+    question: ''
+    answer_labels:
+      buyer: buyer
+      original: original
+      unknown: unknown
+  fraud_linked_decision:
+    button_labels:
+      unknown: I don’t know
+    title: Fraud Misrepresentation and Concealment
+    question: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+    answer_labels:
+      'yes': Yes.
+      'no': No.
+      unknown: I don’t know.
+    heading: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+  fraud_hidden_facts:
+    title: Fraud Misrepresentation and Concealment
+    question: Did [PLAINTIFF] give you false information or leave out important information about this account,
+      such as fees?
+    question_variants:
+    - fact_key: field:PLAINTIFF.TYPE
+      equals: buyer
+      text: Did [PLAINTIFF] or [ORIGINAL.CREDITOR] give you false information or leave out important information
+        about this account, such as fees?
+    answer_labels:
+      'yes': Yes.
+      'no': No.
+      unknown: Not sure.
+    heading: Did [PLAINTIFF] give you false information or leave out important information about this account, such
+      as fees?
+    heading_variants:
+    - fact_key: field:PLAINTIFF.TYPE
+      equals: buyer
+      text: Did [PLAINTIFF] or [ORIGINAL.CREDITOR] give you false information or leave out important information
+        about this account, such as fees?
+  fraud_creditor_type_resolve:
+    title: Fraud Misrepresentation and Concealment
+    question: Is the plaintiff an original creditor or debt buyer?
+    answer_labels:
+      original: Original creditor.
+      buyer: Debt buyer.
+      unknown: Not sure.
+  fraud_confirm:
+    title: Fraud Misrepresentation and Concealment
+    question: |-
+      Based on your answers to this defense section, here are the checkboxes you’ve indicated you’d like to check off. Raise your hand and notify clinic staff if you have further questions about this defense.
+
+      {checkbox_summary}
+
+      Are you ready to continue?
+    answer_labels:
+      continue: Continue.
+      unknown: Not sure.
+  fraud_decision_unresolved:
+    title: Fraud Misrepresentation and Concealment
+    question: You have not chosen whether to check this box. Ask a question here or ask clinic staff before deciding.
+  fraud_reported:
+    title: Fraud Misrepresentation and Concealment
+    question: ''
+    answer_labels:
+      buyer: Debt buyer
+      original: Original creditor
+      unknown: Not sure
+  fraud_not_reported:
+    title: Fraud Misrepresentation and Concealment
+    question: |-
+      This defense does not apply if you don’t think you received false or incomplete information about this account.
+
+      You did not report receiving false or incomplete information about this account.
+
+      Many people in this situation skip this defense.
+  fraud_uncertain:
+    title: Fraud Misrepresentation and Concealment
+    question: You said that you’re not sure whether [PLAINTIFF] misled you about your account.
+  fraud_decision_unresolved_help:
+    title: Fraud Misrepresentation and Concealment
+    question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to the pending
+      question and provide the missing answer.
+    answer_labels:
+      retry: Return to the question.
+      unknown: Not sure.
+  fraud_buyer_yes:
+    title: Fraud Misrepresentation and Concealment
+    question: |-
+      This defense may apply if you think [PLAINTIFF] or [ORIGINAL.CREDITOR] hid important facts about your account from you.
+      You said [PLAINTIFF] or [ORIGINAL.CREDITOR] may have hidden important facts about your account from you.
+      Many people in this situation raise this defense.
+  fraud_original_yes:
+    title: Fraud Misrepresentation and Concealment
+    question: |-
+      This defense may apply if you think [PLAINTIFF] hid important facts about your account from you.
+      You said [PLAINTIFF] may have hidden important facts about your account from you.
+      Many people in this situation check this box to keep open this defense for later use.
+  fraud_decision:
+    button_labels:
+      unknown: I don’t know
+    title: Fraud Misrepresentation and Concealment
+    question: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+    answer_labels:
+      'yes': Yes.
+      'no': No.
+      unknown: Not sure.
+    heading: Do you want to raise a Fraud, Misrepresentation, and Concealment defense?
+  fraud_uncertain_help:
+    title: Fraud Misrepresentation and Concealment
+    question: What would you like to clarify? Ask here or ask clinic staff. When you are ready, return to the pending
+      question and provide the missing answer.
+    answer_labels:
+      retry: Return to the question.
+      unknown: Not sure.
+  fraud_decision_retry:
+    title: Fraud Misrepresentation and Concealment
+    question: ''
+    answer_labels:
+      'yes': Identity Theft selected
+      'no': Identity Theft unselected
+      unknown: Identity Theft choice unavailable

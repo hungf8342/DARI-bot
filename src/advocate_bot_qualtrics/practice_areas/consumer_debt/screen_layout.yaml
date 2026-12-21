@@ -367,7 +367,6 @@ information_screens:
 - language_negotiation_no
 - cause_buyer_explanation
 - cause_original_explanation
-- identity_clinic_notice
 - wrong_party_clinic_notice
 - identity_negative_notice
 - identity_account_notice

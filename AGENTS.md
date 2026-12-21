@@ -31,6 +31,10 @@ Activation is optional for interactive human terminals. On Windows, use
 - Defense wording, formatting, and interface behavior follow the December 14 Word
   sources. Preliminary fields still follow the December 13 document. Read
   `docs/source-material/2026-12-14/README.md` for the current source and routing notes. Preserve older sources as historical records.
+- The December Word scripts are the source record for the Identity Theft and
+  Fraud pilot. Edit the wording and routing used by the clickthrough in each
+  defense's `content.yaml` and `graph.yaml`. See the
+  [pilot guide](docs/defense-pilot/README.md) for file locations and review instructions.
 - Screening rules belong in `affirmative_defenses.py`; page traversal and edits
   belong in `workflow.py`; text substitution lives in `rendering.py`.
 - Document extraction, autonomous traversal, account sign-in, and cross-device

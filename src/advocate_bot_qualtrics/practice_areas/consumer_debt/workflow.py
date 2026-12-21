@@ -14,9 +14,10 @@ import re
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from advocate_bot_qualtrics.core.schemas import CurrentNode, NodeExplanation
+from .defense_pilot import compile_pilot
 from .script_formatting import ScriptFormatter, SOURCE_FORMATTING, normalized
 from advocate_bot_qualtrics.core.tree_definition import TreeDefinition
 from advocate_bot_qualtrics.practice_areas.consumer_debt.affirmative_defenses import calendar_cutoff, run_script_action, script_condition, script_fact, sync_checkbox_parents, sync_combined_checkbox_choices
@@ -71,13 +72,20 @@ if not SCREEN_LAYOUT.get("revision_source") == CONTENT["revision_source"] == SOU
 for _source_key in ("shared_source", "identity_source", "wrong_party_source"):
     if not SCREEN_LAYOUT.get(_source_key) == CONTENT[_source_key] == SOURCE_FORMATTING[_source_key]:
         raise ValueError(f"Layout, wording, and formatting disagree on {_source_key}.")
-ACTION_SCREENS = set(SCREEN_LAYOUT["information_screens"])
+(PILOT_NODES, PILOT_HEADINGS, PILOT_FORM, PILOT_INFORMATION_SCREENS,
+ PILOT_BUTTONS, PILOT_PRELIMINARY_RETURNS) = compile_pilot()
+for _form_box in PILOT_FORM.values():
+    CONTENT["main_checkbox_names"][_form_box["defense_id"]] = _form_box["label"]
+ACTION_SCREENS = set(SCREEN_LAYOUT["information_screens"]) | PILOT_INFORMATION_SCREENS
 PARENT_SCREENS = SCREEN_LAYOUT["parent_screens"]
 EXTRA_SCREENS = SCREEN_LAYOUT["extra_screens"]
 CONTINUE_PAGES.update(ACTION_SCREENS | PARENT_SCREENS.keys() | EXTRA_SCREENS.keys())
 with Path(__file__).with_name("intake_fields.yaml").open(encoding="utf-8") as _preliminary_file:
     PRELIMINARY = yaml.safe_load(_preliminary_file)
 PRELIMINARY_FIELDS = PRELIMINARY["fields"]
+_preliminary_pages = {spec["field"]: node_id for node_id, spec in PRELIMINARY_FIELDS.items()}
+PILOT_FIELD_RETURNS = {node_id: (_preliminary_pages[field], retry)
+                       for node_id, (field, retry) in PILOT_PRELIMINARY_RETURNS.items()}
 with Path(__file__).with_name("interface_behavior.yaml").open(encoding="utf-8") as _interface_file:
     INTERFACE = yaml.safe_load(_interface_file)
 YES_NO = [
@@ -107,10 +115,18 @@ def _prototype_tree() -> TreeDefinition:
                     branch["target"] = value.get(branch["id"], branch["target"])
             else:
                 node[field] = value
+    by_id = {node["id"]: node for node in data["nodes"]}
+    by_id.update(PILOT_NODES)
+    data["nodes"] = list(by_id.values())
     return TreeDefinition.model_validate(data)
 
 
 TREE = _prototype_tree()
+# The shared review code expects the legacy overlay's plain explanation text.
+CONTENT["nodes"].update({
+    node_id: {**node, "explanation": node["explanation"]["text"]} if "explanation" in node else node
+    for node_id, node in PILOT_NODES.items()
+})
 PRESENTATION = CONTENT["presentation"]
 FEEDBACK_BOX_LABELS = {key: {"main": spec["label"]} for key, spec in DEFENSES.items()}
 SOL_FIELD_RETURNS = {
@@ -127,6 +143,10 @@ def _is_clarification(node_id: str) -> bool:
 
 
 def _screen_header(node_id: str, session) -> str | None:
+    if heading := PILOT_HEADINGS.get(node_id):
+        text = next((variant["text"] for variant in heading["variants"]
+                     if _condition(session, variant["fact_key"]) == variant["equals"]), heading["text"])
+        return script_text(text, session)
     spec = SCREEN_LAYOUT["headers"].get(node_id)
     if spec is None:
         return None
@@ -229,6 +249,13 @@ class GuidedAnswer(BaseModel):
     value: str = Field(min_length=1, max_length=300)
     automatic: bool = False
     timing_basis: TimingBasis | None = None
+
+    @field_validator("node_id")
+    @classmethod
+    def migrate_identity_help_id(cls, node_id: str) -> str:
+        if node_id == "identity_theft_decision_nov14_unknown_help":
+            return "identity_theft_decision_unknown_help"
+        return node_id
 
 
 class SavedAnswer(BaseModel):
@@ -637,7 +664,7 @@ class ClickthroughReview:
                 return
             if node_id == "sol_payment_available" and self.session.filing_date is None:
                 node_id = "sol_invalid_date"
-            unresolved_fields = {"fraud_creditor_type_resolve": ("guided_creditor_type", "fraud_creditor_type"),
+            unresolved_fields = {**PILOT_FIELD_RETURNS,
                                  "mitigation_consolidation_resolve": ("guided_consolidation", "mitigation_consolidation"),
                                  "rescission_consolidation_resolve": ("guided_consolidation", "rescission_consolidation"),
                                  "accord_consolidation_resolve": ("guided_consolidation", "accord_consolidation"),
@@ -1186,8 +1213,7 @@ class ClickthroughReview:
                     name = CONTENT['main_checkbox_names'].get(defense, section)
                     labels = {'yes': f'Yes, raise {name}', 'no': f'No, do not raise {name}'}
                 labels['unknown'] = 'I’m not sure about this choice'
-                if self.current in {"fraud_decision", "fraud_linked_decision"}:
-                    labels['unknown'] = 'I don’t know'
+            labels = {**labels, **PILOT_BUTTONS.get(self.current, {})}
             page['options'] = [{**option, 'label': script_text(labels.get(option['value'], option['label']), self.session)}
                                for option in page['options']]
         page['idle_seconds'] = INTERFACE['idle_seconds']
